@@ -293,7 +293,7 @@ async function trainOnOutcome({ features, label } = {}) {
     if (result.modifiedCount === 1) {
       const updated = await LearningMLModel.findOne({ key: MODEL_KEY }).select('trainingExamples validationAccuracy').lean();
       const count = await LearningMLExample.countDocuments({ source: 'school-assessment-outcome' });
-      if (count >= minTrainingExamples() && (!Number.isFinite(Number(updated?.validationAccuracy)) || count === minTrainingExamples() || count % 100 === 0)) {
+      const hasValidation = updated?.validationAccuracy !== null && updated?.validationAccuracy !== undefined\n        && Number.isFinite(Number(updated.validationAccuracy));\n      if (count >= minTrainingExamples() && (!hasValidation || count === minTrainingExamples() || count % 100 === 0)) {
         try { await runAutomaticRetraining(); } catch (_error) { /* Online learning remains available. */ }
       }
       return { trained: true, trainingExamples: count };
