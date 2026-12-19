@@ -33,5 +33,6 @@ test('static HTML responses cannot keep an old career page for an hour', () => {
 });
 test('health endpoint reports V8.2.0 and HTM Neural V2', () => {
   assert.match(server, /version:\s*'8\.2\.0'/);
-  assert.match(server, /learningML:\s*'htm-mastery-predictor-v2'/);\n  assert.match(server, /learningMLVersion:\s*'2\.0\.0'/);
+  assert.match(server, /learningML:\s*'htm-mastery-predictor-v2'/);
+  assert.match(server, /learningMLVersion:\s*'2\.0\.0'/);
 });
