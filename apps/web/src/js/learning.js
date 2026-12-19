@@ -50,7 +50,12 @@ async function loadCatalog() {
     const recommendationData = await apiRequest(`/api/learning/recommendations?grade=${grade}&programCode=${encodeURIComponent(programCode)}`);
     const recommendation = recommendationData.recommendation;
     document.getElementById('recommendTitle').textContent = recommendation.title;
-    document.getElementById('recommendMessage').textContent = recommendation.message;
+    const adaptiveML = recommendationData.adaptiveML;
+    const modeLabels = { 'guided-review': 'ôn tập có hướng dẫn', 'guided-practice': 'luyện tập có hướng dẫn', challenge: 'thử thách nâng cao' };
+    const mlMessage = adaptiveML?.ready && Number.isFinite(Number(adaptiveML.passProbability))
+      ? ` HTM Neural ước lượng ${adaptiveML.passProbability}% khả năng đạt bài kiểm tra tiếp theo; gợi ý ${modeLabels[adaptiveML.learningMode] || 'học theo tiến độ'}. Đây chỉ là dự đoán tham khảo.`
+      : ` HTM Neural đang tích lũy ${adaptiveML?.trainingExamples || 0}/${adaptiveML?.minimumTrainingExamples || 40} kết quả học tập đã ẩn danh để hiệu chỉnh; hiện chưa đưa ra dự đoán.`;
+    document.getElementById('recommendMessage').textContent = recommendation.message + mlMessage;
     const recommendationAction = document.getElementById('recommendAction');
     recommendationAction.href = recommendation.lessonId ? `/lesson.html?id=${encodeURIComponent(recommendation.lessonId)}` : '#subjectCatalog';
     recommendationAction.textContent = recommendation.lessonId ? 'Bắt đầu bước này →' : 'Xem môn học ↓';
