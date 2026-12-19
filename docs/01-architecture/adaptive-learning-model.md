@@ -1,6 +1,6 @@
-# Mô hình học tập thích ứng V4.1
+# Mô hình học tập thích ứng V8.1.0
 
-V4.1 chưa huấn luyện một mô hình ngôn ngữ riêng. Nó kết hợp Gemini API (nếu được cấu hình), quy tắc học thích ứng có thể kiểm tra và tiến độ lưu trong MongoDB. Quyền mở bài, phạm vi đề kiểm tra và điểm đạt do backend quyết định.
+Hệ thống kết hợp Gemini API tùy chọn cho tác vụ ngôn ngữ, HTM Neural Learning Predictor (mạng neural nội bộ 8–6–1) cho dự đoán thích ứng, các quy tắc học có thể kiểm tra và tiến độ lưu trong MongoDB. HTM Neural không phải mô hình ngôn ngữ lớn; mô hình khởi đầu chưa huấn luyện và chỉ bật dự đoán sau khi có đủ kết quả học thật cùng chỉ số kiểm định. Quyền mở bài, phạm vi đề kiểm tra và điểm đạt do backend quyết định. Xem `htm-ai-ml-v1.md` để biết kiến trúc và giới hạn.
 
 ## Vòng học tập
 
@@ -11,9 +11,11 @@ V4.1 chưa huấn luyện một mô hình ngôn ngữ riêng. Nó kết hợp Ge
 5. Đạt ngưỡng `LEARNING_UNLOCK_SCORE` thì mở bài tiếp theo.
 6. Điểm và lần làm được lưu để gợi ý bước học kế tiếp và giảm lặp câu hỏi.
 
-## AI
+## AI và Machine Learning
 
-- Gemini trả lời câu hỏi theo ngữ cảnh bài và hỗ trợ chấm tự luận theo rubric khi cấu hình hợp lệ.
+- Gemini (nếu được cấu hình) trả lời câu hỏi theo ngữ cảnh bài và hỗ trợ chấm tự luận theo rubric.
+- HTM Neural học online từ kết quả bài kiểm tra; tập huấn luyện chỉ gồm vector đặc trưng số đã ẩn danh và nhãn đạt/chưa đạt.
+- Khi đủ dữ liệu, mô hình đưa ra ước lượng tham khảo để điều chỉnh mức ôn tập/luyện tập; không quyết định điểm, trạng thái đạt hoặc quyền mở bài.
 - Fallback theo quy tắc được đánh dấu rõ là sơ bộ, không giả danh AI.
 - AI không được thay đổi `grade`, `programCode`, `subjectCode`, `lessonId` hoặc `topicTag` của câu hỏi.
 
