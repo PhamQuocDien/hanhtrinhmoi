@@ -1,18 +1,28 @@
-# Hành Trình Mới — V8.1.0
+# Hành Trình Mới — V8.2.0
 
-V8.1.0 bổ sung **HTM AI / HTM Neural Learning Predictor**: mạng neural nội bộ 8–6–1 dự đoán khả năng đạt bài kiểm tra kế tiếp từ đặc trưng tiến độ và kết quả học tập. Mô hình học online sau mỗi bài kiểm tra, lưu mẫu huấn luyện chỉ gồm vector số đã ẩn danh và nhãn đạt/chưa đạt, tự huấn luyện lại khi đủ dữ liệu, đồng thời cung cấp trạng thái và chức năng huấn luyện lại cho quản trị viên. AI sinh ngôn ngữ Gemini vẫn là thành phần tùy chọn; HTM ML chạy nội bộ, không cần API AI ngoài.
+V8.2.0 nâng cấp **HTM AI / HTM Neural Learning Engine** từ V1 lên V2. Mô hình Machine Learning nội bộ dùng mạng neural nhiều lớp 8–16–8–1 để dự đoán khả năng hoàn thành bài kiểm tra kế tiếp và điều chỉnh gợi ý học tập. Mạng được cập nhật từ kết quả kiểm tra thật, sau đó huấn luyện lại với kiểm định theo thời gian. Không cần API AI bên ngoài cho dự đoán ML; Gemini vẫn là dịch vụ ngôn ngữ tùy chọn.
 
-Xem `V8.1.0_RELEASE_NOTES.md`.
+Xem `V8.2.0_RELEASE_NOTES.md` và `docs/01-architecture/htm-ai-ml-v2.md`.
 
-## V8.1.0 — HTM AI và Machine Learning
+## V8.2.0 — HTM AI và Machine Learning V2
 
-- Thêm mô hình neural nội bộ 8 đầu vào, 6 nút ẩn, 1 đầu ra để ước lượng khả năng đạt bài kiểm tra tiếp theo.
-- Thu thập đặc trưng học tập đã chuẩn hóa từ lịch sử điểm và tiến độ; không lưu mã người học, tên, email hoặc nội dung bài làm trong tập huấn luyện ML.
-- Cập nhật trọng số online sau kết quả kiểm tra đã xác minh; tự huấn luyện lại khi đạt ngưỡng dữ liệu tối thiểu và có đủ cả hai nhãn.
-- Bổ sung dự đoán thích ứng trên thẻ gợi ý học tập, API trạng thái mô hình và API huấn luyện lại dành riêng cho quản trị viên.
-- Mô hình chỉ đưa ra gợi ý tham khảo; không thay thế chấm điểm, không quyết định đậu/rớt và không mở khóa bài học.
+- Nâng kiến trúc mạng neural từ 8–6–1 lên **8–16–8–1** với hai lớp ẩn và lan truyền ngược đầy đủ.
+- Giữ hợp đồng 8 đặc trưng số đã chuẩn hóa; không đưa tên, email, ID tài khoản hoặc nội dung tự luận vào bộ dữ liệu huấn luyện.
+- Tái sử dụng các ví dụ ML dạng số đã ẩn danh của V1; lưu mô hình V2 bằng khóa riêng, không ghi đè trọng số V1.
+- Bổ sung regularization L2, cân bằng trọng số hai nhãn, xáo trộn xác định, early stopping và kiểm định theo thứ tự thời gian.
+- Theo dõi Accuracy, Precision, Recall, F1, Balanced Accuracy và Log Loss trên tập kiểm định.
+- Trang quản trị hiển thị kiến trúc V2, lượng dữ liệu thật và F1; API huấn luyện vẫn chỉ dành cho Admin.
+- Không tạo dữ liệu giả. Mặc định cần ít nhất 60 ví dụ thật có cả nhãn đạt và chưa đạt trước khi tự động huấn luyện lại; chỉ bật dự đoán sau khi có chỉ số kiểm định.
+- Điểm bài làm, điều kiện đạt/rớt và mở khóa bài vẫn theo logic chấm hiện hành; dự đoán ML chỉ là gợi ý học tập.
 
+## Phân biệt hai thành phần AI
 
+- **HTM Neural V2 (Machine Learning):** mô hình do dự án tự lưu trọng số và huấn luyện trên MongoDB, chuyên dự đoán mức sẵn sàng học tập. Không cần Gemini/OpenAI API.
+- **Trợ giảng ngôn ngữ:** tiếp tục dùng Gemini khi có cấu hình hợp lệ; khi không có, website dùng cơ chế trợ giảng theo quy tắc sẵn có. V2 không phải mô hình ngôn ngữ lớn (LLM) và không tự sinh kiến thức ngoài học liệu.
+
+## Cấu hình ML
+
+`HTM_ML_MIN_TRAINING_EXAMPLES=60` là ngưỡng mặc định. Có thể điều chỉnh trong Render Environment hoặc `.env`, nhưng không nên hạ thấp chỉ để làm trạng thái mô hình chuyển sang sẵn sàng. Mô hình chỉ được huấn luyện bằng kết quả kiểm tra thật đã lưu; không nhập dữ liệu giả để tăng số mẫu.
 
 V8.0.3 tập trung nâng chất lượng trải nghiệm học CNTT trên 34 khóa học và 414 bài học. Mỗi khóa hiện có bản thiết kế đầu ra, các mốc sản phẩm theo module, đồ án tổng hợp và rubric 100 điểm; mỗi bài có hướng dẫn học theo thời lượng, từng bước thực hành, mức hỗ trợ/mở rộng, câu tự kiểm tra và rubric riêng. Code Lab đã bỏ mẫu mặc định chỉ đọc rồi in lại input để chuyển sang scaffold gắn với chủ đề bài học. Những học liệu và câu hỏi sinh tự động vẫn ở trạng thái nháp cần giảng viên thẩm định.
 
