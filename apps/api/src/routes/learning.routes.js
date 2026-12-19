@@ -16,6 +16,7 @@ const curriculum = require('../../../../content/curriculum');
 const questionBank = require('../../../../content/question-banks');
 const { selectQuestionPaper, filterQuestionPool } = require('../services/assessment-generator');
 const { aiConfigured, gradeWrittenAnswer, tutorReply, recommendNextStep, createPersonalizedStudyPlan, normalizeText } = require('../services/learning-ai.service');
+const { buildLearnerFeatures, trainOnOutcome, predictOutcome } = require('../services/learning-ml.service');
 const learningPolicy = require('../services/learning-policy');
 const { recordPartPosition, wasPartViewed, lastViewedPart, chooseResumePart } = require('../services/progress-state');
 
@@ -475,6 +476,15 @@ router.post('/assessments/submit', AI_LIMIT, async (req, res, next) => {
     const progress = await loadProgress(req.session.user.id, context.course.id);
     const prerequisite = assessmentPrerequisite(context, assessment, progress);
     if (!prerequisite.allowed) return res.status(423).json({ error: prerequisite.message, locked: true });
+    const priorAttempts = await AssessmentAttempt.find({ user: req.session.user.id, courseId: context.course.id })
+      .sort({ createdAt: -1 }).limit(10).select('score passed createdAt type').lean();
+    const mlFeatures = buildLearnerFeatures({
+      attempts: priorAttempts,
+      progressDocs: [progress],
+      totalLessons: courseLessonList(context.course).length,
+      grade: context.grade,
+      assessmentType: session.type
+    });
     const answers = Array.isArray(req.body.answers) ? req.body.answers.slice(0, 30) : [];
     const allowedIds = new Set(assessment.questions.map((question) => question.id));
     const receivedIds = new Set(answers.map((item) => item?.questionId));
@@ -520,6 +530,11 @@ router.post('/assessments/submit', AI_LIMIT, async (req, res, next) => {
     session.submittedAt = new Date();
     await session.save();
     await AssessmentAttempt.create({ user: req.session.user.id, grade: context.grade, programCode: context.programCode, subjectCode: context.subjectCode, courseId: context.course.id, type: session.type, scopeId: session.scopeId, lessonId: session.lessonId, sessionId: session.examId, questionIds: assessment.questions.map((question) => question.questionId || question.id), questionsSnapshot: assessment.questions, submittedAnswers: answers.map((item) => ({ questionId: item.questionId, answer: tidyAnswer(item.answer) })), score, passed, gradingMode, answerFeedback: feedback, elapsedSeconds: Math.max(0, Math.min(86400, Number(req.body.elapsedSeconds) || 0)) });
+    try {
+      await trainOnOutcome({ features: mlFeatures, label: passed });
+    } catch (mlError) {
+      console.warn('[htm-ml] Could not update the learning model:', mlError.message);
+    }
     const savedProgress = await loadProgress(req.session.user.id, context.course.id);
     const progressSummary = { completedLessons: (savedProgress.lessons || []).filter((item) => item.passed).length, totalLessons: context.course.lessonCount, nextUnlockedLessonId: nextUnlocked, nextLessonUnlocked: Boolean(nextUnlocked), passScore: PASS_SCORE };
     recordActivity(req, { action: 'learning.assessment.submit', targetType: 'assessment', targetId: session.examId, targetName: session.title, description: 'Nộp bài kiểm tra.', metadata: { grade: session.grade, subjectCode: session.subjectCode, type: session.type, score, passed } });
@@ -562,7 +577,19 @@ router.get('/recommendations', async (req, res, next) => {
     const progressDocs = await LearningProgress.find({ user: req.session.user.id, grade, programCode }).lean();
     const courseCatalog = curriculum.buildCatalog(grade, programCode)?.courses || [];
     const recommendation = recommendNextStep({ progressDocs, courseCatalog, grade, programCode });
-    res.json({ recommendation, passScore: PASS_SCORE, aiMode: process.env.AI_MODE || 'SMART', onlineAiAvailable: aiConfigured() });
+    const targetCourse = courseCatalog.find((course) => course.subjectCode === recommendation.subjectCode) || courseCatalog[0] || null;
+    const targetProgress = targetCourse ? progressDocs.filter((item) => item.courseId === targetCourse.id) : [];
+    const recentAttempts = targetCourse ? await AssessmentAttempt.find({ user: req.session.user.id, courseId: targetCourse.id })
+      .sort({ createdAt: -1 }).limit(10).select('score passed createdAt type').lean() : [];
+    const mlFeatures = buildLearnerFeatures({
+      attempts: recentAttempts,
+      progressDocs: targetProgress,
+      totalLessons: targetCourse?.lessonCount || 0,
+      grade,
+      assessmentType: 'lesson'
+    });
+    const adaptiveML = await predictOutcome({ features: mlFeatures });
+    res.json({ recommendation, adaptiveML, passScore: PASS_SCORE, aiMode: process.env.AI_MODE || 'SMART', onlineAiAvailable: aiConfigured() });
   } catch (error) { next(error); }
 });
 
