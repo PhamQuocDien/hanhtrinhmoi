@@ -393,8 +393,8 @@ async function retrainModel({ limit = DEFAULT_TRAINING_LIMIT, epochs = DEFAULT_E
   const splitAt = Math.max(1, Math.floor(rows.length * 0.8));
   const trainingRows = rows.slice(0, splitAt);
   const validationRows = rows.slice(splitAt);
-  if (!validationRows.length || new Set(trainingRows.map((row) => Boolean(row.label))).size < 2) {
-    const error = new Error('Tập dữ liệu chưa đủ đa dạng để huấn luyện và kiểm định theo thời gian.');
+  if (!validationRows.length\n    || new Set(trainingRows.map((row) => Boolean(row.label))).size < 2\n    || new Set(validationRows.map((row) => Boolean(row.label))).size < 2) {
+    const error = new Error('Cả tập huấn luyện và tập kiểm định theo thời gian đều cần có kết quả đạt và chưa đạt.');
     error.code = 'HTM_ML_INVALID_SPLIT';
     throw error;
   }
