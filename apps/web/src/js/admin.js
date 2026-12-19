@@ -88,9 +88,10 @@ async function loadMlModel() {
     stateLabel.textContent = labels[model.state] || 'CHƯA RÕ';
     document.getElementById('mlTrainingExamples').textContent = `${Number(model.trainingExamples || 0).toLocaleString('vi-VN')} / ${Number(model.minimumTrainingExamples || 40).toLocaleString('vi-VN')}`;
     document.getElementById('mlValidationAccuracy').textContent = model.validationAccuracy == null ? '—' : `${(Number(model.validationAccuracy) * 100).toFixed(1)}%`;
-    document.getElementById('mlArchitecture').textContent = '8–6–1';
+    document.getElementById('mlArchitecture').textContent = model.architectureCode || '8–16–8–1';
+    document.getElementById('mlValidationF1').textContent = model.validationF1 == null ? '—' : `${(Number(model.validationF1) * 100).toFixed(1)}%`;
     notice.textContent = model.ready
-      ? `Mô hình đang hoạt động. Độ chính xác trên tập kiểm định gần nhất: ${(Number(model.validationAccuracy) * 100).toFixed(1)}%. Dự đoán chỉ dùng để gợi ý học tập, không quyết định điểm hoặc mở khóa bài.`
+      ? `HTM Neural V2 đang hoạt động. Accuracy: ${(Number(model.validationAccuracy) * 100).toFixed(1)}%; F1: ${model.validationF1 == null ? 'chưa xác định' : `${(Number(model.validationF1) * 100).toFixed(1)}%`}. Dự đoán chỉ dùng để gợi ý học tập, không quyết định điểm hoặc mở khóa bài.`
       : `Mô hình chưa đưa ra dự đoán. Cần ít nhất ${model.minimumTrainingExamples || 40} kết quả có cả đạt và chưa đạt; hiện có ${model.trainingExamples || 0}. Không tạo dữ liệu giả để lấp số lượng.`;
   } catch (error) {
     stateLabel.textContent = 'KHÔNG KẾT NỐI';
