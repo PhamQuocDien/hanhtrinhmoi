@@ -31,7 +31,7 @@ test('static HTML responses cannot keep an old career page for an hour', () => {
   assert.match(server, /setHeaders\(res, filePath\)/);
   assert.match(server, /no-cache, no-store, must-revalidate/);
 });
-
+test('health endpoint reports V8.1.0 and the HTM ML capability', () => {
 test('health endpoint reports the UI fix release version', () => {
-  assert.match(server, /version:\s*'8\.0\.4'/);
-});
+  assert.match(server, /version:\s*'8\.1\.0'/);
+  assert.match(server, /learningML:\s*'htm-mastery-predictor-v1'/);
