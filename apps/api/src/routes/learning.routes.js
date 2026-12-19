@@ -16,7 +16,7 @@ const curriculum = require('../../../../content/curriculum');
 const questionBank = require('../../../../content/question-banks');
 const { selectQuestionPaper, filterQuestionPool } = require('../services/assessment-generator');
 const { aiConfigured, gradeWrittenAnswer, tutorReply, recommendNextStep, createPersonalizedStudyPlan, normalizeText } = require('../services/learning-ai.service');
-const { buildLearnerFeatures, trainOnOutcome, predictOutcome } = require('../services/learning-ml.service');
+const { buildLearnerFeatures, trainOnOutcome, predictOutcome } = require('../services/learning-ml-v2.service');
 const learningPolicy = require('../services/learning-policy');
 const { recordPartPosition, wasPartViewed, lastViewedPart, chooseResumePart } = require('../services/progress-state');
 

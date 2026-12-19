@@ -23,7 +23,7 @@ const AssignmentSubmission = require('../models/AssignmentSubmission');
 const { normalizeEmail, canonicalEmailFilter } = require('../utils/email-identity');
 const { requireAdmin } = require('../middleware/security');
 const { recordActivity } = require('../services/activity-log');
-const { getModelStatus, retrainModel } = require('../services/learning-ml.service');
+const { MODEL_KEY, getModelStatus, retrainModel } = require('../services/learning-ml-v2.service');
 const { classifyDocument, parseQuestions, validateWordContext } = require('../services/word-import');
 const curriculum = require('../../../../content/curriculum');
 const router = express.Router();
@@ -517,7 +517,7 @@ router.get('/ai/ml-model', async (_req, res, next) => {
 router.post('/ai/ml-model/retrain', async (req, res, next) => {
   try {
     const model = await retrainModel({ limit: req.body?.limit, epochs: req.body?.epochs });
-    await recordActivity(req, { action: 'admin.ai.ml.retrain', targetType: 'ai-model', targetId: 'htm-mastery-predictor', targetName: 'HTM Neural Learning Predictor', description: 'Quản trị viên huấn luyện lại mô hình học tập từ dữ liệu kết quả đã ẩn danh.', metadata: { trainingExamples: model.trainingExamples, validationAccuracy: model.validationAccuracy } });
+    await recordActivity(req, { action: 'admin.ai.ml.retrain', targetType: 'ai-model', targetId: MODEL_KEY, targetName: 'HTM Neural Learning Predictor V2', description: 'Quản trị viên huấn luyện lại mạng neural HTM V2 từ dữ liệu kết quả đã ẩn danh.', metadata: { trainingExamples: model.trainingExamples, validationAccuracy: model.validationAccuracy } });
     res.json({ message: 'Đã huấn luyện lại mô hình HTM Neural.', model });
   } catch (error) {
     if (['HTM_ML_NOT_ENOUGH_DATA', 'HTM_ML_NEEDS_BOTH_CLASSES', 'HTM_ML_INVALID_SPLIT', 'HTM_ML_REVISION_CONFLICT'].includes(error.code)) {
