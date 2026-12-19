@@ -188,8 +188,9 @@ function minTrainingExamples() {
 async function getModelStatus() {
   const model = await getOrCreateModel();
   const state = stateFromDocument(model);
-  const ready = state.trainingExamples >= minTrainingExamples()
+  const hasValidationMetrics = state.validationAccuracy !== null && state.validationAccuracy !== undefined
     && Number.isFinite(Number(state.validationAccuracy));
+  const ready = state.trainingExamples >= minTrainingExamples() && hasValidationMetrics;
   return {
     modelId: MODEL_KEY,
     name: 'HTM Neural Learning Predictor',
@@ -200,8 +201,8 @@ async function getModelStatus() {
     ready,
     trainingExamples: state.trainingExamples,
     minimumTrainingExamples: minTrainingExamples(),
-    validationAccuracy: Number.isFinite(Number(state.validationAccuracy)) ? Number(state.validationAccuracy) : null,
-    validationLogLoss: Number.isFinite(Number(state.validationLogLoss)) ? Number(state.validationLogLoss) : null,
+    validationAccuracy: hasValidationMetrics ? Number(state.validationAccuracy) : null,
+    validationLogLoss: state.validationLogLoss !== null && state.validationLogLoss !== undefined && Number.isFinite(Number(state.validationLogLoss)) ? Number(state.validationLogLoss) : null,
     lastTrainedAt: state.lastTrainedAt || null,
     lastRetrainedAt: state.lastRetrainedAt || null,
     revision: state.revision
