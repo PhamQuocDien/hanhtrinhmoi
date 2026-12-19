@@ -78,6 +78,41 @@ function setActiveTab(name) {
   if (name === 'questions') loadQuestions();
   if (name === 'career-questions') loadCareerQuestions();
 }
+async function loadMlModel() {
+  const stateLabel = document.getElementById('mlModelState');
+  const notice = document.getElementById('mlModelNotice');
+  try {
+    const data = await apiRequest('/api/admin/ai/ml-model');
+    const model = data.model || {};
+    const labels = { 'cold-start': 'CHƯA HUẤN LUYỆN', learning: 'ĐANG HỌC', ready: 'SẴN SÀNG' };
+    stateLabel.textContent = labels[model.state] || 'CHƯA RÕ';
+    document.getElementById('mlTrainingExamples').textContent = `${Number(model.trainingExamples || 0).toLocaleString('vi-VN')} / ${Number(model.minimumTrainingExamples || 40).toLocaleString('vi-VN')}`;
+    document.getElementById('mlValidationAccuracy').textContent = model.validationAccuracy == null ? '—' : `${(Number(model.validationAccuracy) * 100).toFixed(1)}%`;
+    document.getElementById('mlArchitecture').textContent = '8–6–1';
+    notice.textContent = model.ready
+      ? `Mô hình đang hoạt động. Độ chính xác trên tập kiểm định gần nhất: ${(Number(model.validationAccuracy) * 100).toFixed(1)}%. Dự đoán chỉ dùng để gợi ý học tập, không quyết định điểm hoặc mở khóa bài.`
+      : `Mô hình chưa đưa ra dự đoán. Cần ít nhất ${model.minimumTrainingExamples || 40} kết quả có cả đạt và chưa đạt; hiện có ${model.trainingExamples || 0}. Không tạo dữ liệu giả để lấp số lượng.`;
+  } catch (error) {
+    stateLabel.textContent = 'KHÔNG KẾT NỐI';
+    notice.textContent = error.message || 'Không tải được trạng thái HTM Neural.';
+  }
+}
+async function retrainMlModel() {
+  const button = document.getElementById('retrainMlModel');
+  button.disabled = true;
+  button.textContent = 'Đang huấn luyện...';
+  try {
+    const result = await apiRequest('/api/admin/ai/ml-model/retrain', { method: 'POST', body: JSON.stringify({}) });
+    showToast(result.message || 'Đã huấn luyện lại mô hình.');
+    await loadMlModel();
+  } catch (error) {
+    showToast(error.message || 'Chưa thể huấn luyện lại. Cần thêm dữ liệu học thật.', 'error');
+    await loadMlModel();
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Huấn luyện lại mô hình';
+  }
+}
 async function loadOverview() {
   const [overview, surveys] = await Promise.all([apiRequest('/api/admin/overview'), apiRequest('/api/admin/survey-responses?page=1&limit=15')]);
   document.getElementById('userCount').textContent = overview.users;
@@ -419,11 +454,13 @@ async function init() {
     initGradeSelects();
     document.querySelectorAll('.admin-tab').forEach((button) => button.addEventListener('click', () => setActiveTab(button.dataset.tab)));
     document.getElementById('logoutButton').addEventListener('click', async () => { try { await logout(); } catch (error) { showToast(error.message, 'error'); } });
-    await Promise.all([populateLocation('content'), populateLocation('question'), populateLocation('word'), loadCareerQuestionCourses(), loadOverview()]);
+    await Promise.all([populateLocation('content'), populateLocation('question'), populateLocation('word'), loadCareerQuestionCourses(), loadOverview(), loadMlModel()]);
     await Promise.all([loadUsers(), loadActivity(), loadContent(), loadQuestions()]);
   } catch (error) { showAlert(alertBox, error.message || 'Không tải được dữ liệu quản trị.'); }
 }
 
+document.getElementById('refreshMlModel').addEventListener('click', loadMlModel);
+document.getElementById('retrainMlModel').addEventListener('click', retrainMlModel);
 document.getElementById('auditEmailButton').addEventListener('click', auditEmail);
 document.getElementById('emailDiagnosticInput').addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); auditEmail(); } });
 document.getElementById('careerQuestionCourse').addEventListener('change', () => populateCareerLessons(document.getElementById('careerQuestionCourse').value));
