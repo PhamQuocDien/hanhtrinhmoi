@@ -1,0 +1,85 @@
+{
+  "name": "HTM - Learning Event Intake",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "htm/learning-events",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        240,
+        300
+      ],
+      "id": "6e7a199d-1f13-4a2b-a5c0-7f8c14a9b5d1",
+      "name": "Receive HTM event",
+      "webhookId": "htm-learning-events"
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\nconst body = input.body ?? input;\nconst allowed = new Set(['learning.assessment.completed', 'learning.tutor.used', 'learning.ml.retrained']);\nif (!allowed.has(body.eventType)) throw new Error('Unsupported HTM event type');\nconst data = body.data && typeof body.data === 'object' ? body.data : {};\nconst text = (value, max = 80) => String(value ?? '').replace(/[^a-zA-Z0-9_.-]/g, '').slice(0, max);\nconst normalized = { eventId: text(body.eventId, 64), eventType: body.eventType, occurredAt: text(body.occurredAt, 40), source: 'hanh-trinh-moi', data: {} };\nif (body.eventType === 'learning.assessment.completed') {\n  normalized.data = { grade: Number.isInteger(Number(data.grade)) ? Number(data.grade) : null, subjectCode: text(data.subjectCode), assessmentType: text(data.assessmentType, 20), scoreBand: ['0-49','50-69','70-84','85-100','unknown'].includes(data.scoreBand) ? data.scoreBand : 'unknown', passed: Boolean(data.passed), gradingMode: text(data.gradingMode, 32) };\n} else if (body.eventType === 'learning.tutor.used') {\n  normalized.data = { grade: Number.isInteger(Number(data.grade)) ? Number(data.grade) : null, subjectCode: text(data.subjectCode), agentMode: text(data.agentMode, 32), toolCount: Math.max(0, Math.min(3, Number(data.toolCount) || 0)), fallback: Boolean(data.fallback) };\n} else {\n  normalized.data = { modelVersion: text(data.modelVersion, 32), trainingExamples: Math.max(0, Math.min(5000, Number(data.trainingExamples) || 0)), validationAccuracyBand: text(data.validationAccuracyBand, 12) };\n}\nreturn [{ json: normalized }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        500,
+        300
+      ],
+      "id": "e989e9c2-551e-4f0e-a23a-76520e7fe22c",
+      "name": "Validate and redact event"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ accepted: true, eventId: $json.eventId, eventType: $json.eventType }) }}",
+        "options": {
+          "responseCode": 202
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        760,
+        300
+      ],
+      "id": "0b989eef-8e3b-4c52-8723-ff01a02279f3",
+      "name": "Acknowledge event"
+    }
+  ],
+  "connections": {
+    "Receive HTM event": {
+      "main": [
+        [
+          {
+            "node": "Validate and redact event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate and redact event": {
+      "main": [
+        [
+          {
+            "node": "Acknowledge event",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveExecutionProgress": true,
+    "saveManualExecutions": true
+  },
+  "staticData": null,
+  "tags": []
+}
