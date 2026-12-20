@@ -24,6 +24,8 @@ const { normalizeEmail, canonicalEmailFilter } = require('../utils/email-identit
 const { requireAdmin } = require('../middleware/security');
 const { recordActivity } = require('../services/activity-log');
 const { getModelStatus, retrainModel } = require('../services/learning-ml.service');
+const { getLearningAgentStatus } = require('../services/learning-agent.service');
+const { getN8nStatus, queueN8nEvent } = require('../services/n8n-events.service');
 const { classifyDocument, parseQuestions, validateWordContext } = require('../services/word-import');
 const curriculum = require('../../../../content/curriculum');
 const router = express.Router();
@@ -508,6 +510,8 @@ router.post('/content-import/commit', async (req, res, next) => {
 });
 
 router.get('/video-links-help', (_req, res) => res.json({ file: 'content/video-links/video-links.csv', instructions: 'Thay URL example.com bằng link video đã quay; thay status thành ready khi video được duyệt.' }));
+router.get('/ai/agent-status', (_req, res) => res.json({ agent: getLearningAgentStatus(), n8n: getN8nStatus() }));
+
 router.get('/ai/ml-model', async (_req, res, next) => {
   try {
     res.json({ model: await getModelStatus() });
@@ -518,6 +522,7 @@ router.post('/ai/ml-model/retrain', async (req, res, next) => {
   try {
     const model = await retrainModel({ limit: req.body?.limit, epochs: req.body?.epochs });
     await recordActivity(req, { action: 'admin.ai.ml.retrain', targetType: 'ai-model', targetId: 'htm-mastery-predictor', targetName: 'HTM Neural Learning Predictor', description: 'Quản trị viên huấn luyện lại mô hình học tập từ dữ liệu kết quả đã ẩn danh.', metadata: { trainingExamples: model.trainingExamples, validationAccuracy: model.validationAccuracy } });
+    queueN8nEvent('learning.ml.retrained', { modelVersion: model.version || model.modelVersion, trainingExamples: model.trainingExamples, validationAccuracy: model.validationAccuracy });
     res.json({ message: 'Đã huấn luyện lại mô hình HTM Neural.', model });
   } catch (error) {
     if (['HTM_ML_NOT_ENOUGH_DATA', 'HTM_ML_NEEDS_BOTH_CLASSES', 'HTM_ML_INVALID_SPLIT', 'HTM_ML_REVISION_CONFLICT'].includes(error.code)) {
