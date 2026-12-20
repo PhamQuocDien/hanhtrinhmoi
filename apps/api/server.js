@@ -22,6 +22,7 @@ const assignmentRoutes = require('./src/routes/assignments.routes');
 const { createCsrfToken, csrfProtection } = require('./src/middleware/security');
 const { getTrustProxySetting, isProductionEnvironment } = require('./src/config-trust-proxy');
 const { removeLegacyUsernameIndexes } = require('./src/services/legacy-user-index-migration');
+const { getN8nStatus } = require('./src/services/n8n-events.service');
 
 const app = express();
 const PORT = Number.parseInt(process.env.PORT, 10) || 10000;
@@ -69,7 +70,7 @@ app.use((req, res, next) => {
 const apiLimiter = rateLimit({ windowMs: 60 * 1000, limit: 180, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Quá nhiều yêu cầu. Vui lòng thử lại sau.' } });
 app.use('/api', apiLimiter);
 
-app.get('/api/health', (_req, res) => res.json({ status: 'ok', version: '8.1.0', database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected', courses: 'grades-1-to-12-and-it-career-groups-1-to-9', aiMode: process.env.AI_MODE || 'SMART', learningML: 'htm-mastery-predictor-v1' }));
+app.get('/api/health', (_req, res) => res.json({ status: 'ok', version: '8.2.0', database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected', courses: 'grades-1-to-12-and-it-career-groups-1-to-9', aiMode: process.env.AI_MODE || 'SMART', learningML: 'htm-mastery-predictor-v1', aiAgent: 'htm-learning-agent-v2', n8n: getN8nStatus().enabled ? 'configured' : 'optional-not-configured' }));
 app.get('/api/csrf', (req, res) => {
   const token = createCsrfToken();
   res.cookie('csrfToken', token, { httpOnly: false, secure: isProduction, sameSite: 'lax', path: '/', maxAge: 2 * 60 * 60 * 1000 });
@@ -151,7 +152,7 @@ async function start() {
     res.status(500).json({ error: 'Hệ thống gặp lỗi. Vui lòng thử lại sau.' });
   });
 
-  const server = app.listen(PORT, '0.0.0.0', () => console.log(`Hanh Trinh Moi V8.1.0 is listening on port ${PORT} (trust proxy: ${String(app.get('trust proxy'))}, production: ${isProduction}).`));
+  const server = app.listen(PORT, '0.0.0.0', () => console.log(`Hanh Trinh Moi V8.2.0 is listening on port ${PORT} (trust proxy: ${String(app.get('trust proxy'))}, production: ${isProduction}).`));
   const shutdown = async () => {
     server.close(async () => {
       await mongoose.connection.close();

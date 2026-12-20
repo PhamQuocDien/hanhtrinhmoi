@@ -15,7 +15,9 @@ const { requireLearner } = require('../middleware/security');
 const curriculum = require('../../../../content/curriculum');
 const questionBank = require('../../../../content/question-banks');
 const { selectQuestionPaper, filterQuestionPool } = require('../services/assessment-generator');
-const { aiConfigured, gradeWrittenAnswer, tutorReply, recommendNextStep, createPersonalizedStudyPlan, normalizeText } = require('../services/learning-ai.service');
+const { aiConfigured, gradeWrittenAnswer, recommendNextStep, createPersonalizedStudyPlan, normalizeText } = require('../services/learning-ai.service');
+const { runLearningAgent } = require('../services/learning-agent.service');
+const { queueN8nEvent } = require('../services/n8n-events.service');
 const { buildLearnerFeatures, trainOnOutcome, predictOutcome } = require('../services/learning-ml.service');
 const learningPolicy = require('../services/learning-policy');
 const { recordPartPosition, wasPartViewed, lastViewedPart, chooseResumePart } = require('../services/progress-state');
@@ -538,6 +540,7 @@ router.post('/assessments/submit', AI_LIMIT, async (req, res, next) => {
     const savedProgress = await loadProgress(req.session.user.id, context.course.id);
     const progressSummary = { completedLessons: (savedProgress.lessons || []).filter((item) => item.passed).length, totalLessons: context.course.lessonCount, nextUnlockedLessonId: nextUnlocked, nextLessonUnlocked: Boolean(nextUnlocked), passScore: PASS_SCORE };
     recordActivity(req, { action: 'learning.assessment.submit', targetType: 'assessment', targetId: session.examId, targetName: session.title, description: 'Nộp bài kiểm tra.', metadata: { grade: session.grade, subjectCode: session.subjectCode, type: session.type, score, passed } });
+    queueN8nEvent('learning.assessment.completed', { grade: session.grade, subjectCode: session.subjectCode, assessmentType: session.type, score, passed, gradingMode });
     res.json({ message: passed ? 'Chúc mừng! Em đã đạt điểm yêu cầu.' : `Em đạt ${score} điểm. Cần ít nhất ${PASS_SCORE} điểm để đạt yêu cầu. Hãy xem nhận xét, ôn lại bài và thử lại.`, examId: session.examId, score, passed, passScore: PASS_SCORE, gradingMode, feedback, progress: progressSummary });
   } catch (error) { next(error); }
 });
@@ -550,9 +553,31 @@ router.post('/tutor', AI_LIMIT, async (req, res, next) => {
     if (!found) return res.status(404).json({ error: 'Không tìm thấy bài học.' });
     const progress = await loadProgress(req.session.user.id, found.course.id);
     if (!isLessonUnlocked(found.course, found.lesson, progress)) return res.status(423).json({ error: 'Hãy mở khóa bài học trước khi hỏi trợ giảng.' });
-    const recent = await AssessmentAttempt.find({ user: req.session.user.id, courseId: found.course.id, lessonId: found.lesson.id }).sort({ createdAt: -1 }).limit(3).select('score type passed').lean();
+    const recent = await AssessmentAttempt.find({ user: req.session.user.id, courseId: found.course.id, lessonId: found.lesson.id }).sort({ createdAt: -1 }).limit(3).select('score type passed createdAt').lean();
     const summary = recent.length ? `Điểm gần đây: ${recent.map((item) => `${item.type} ${item.score}/100`).join(', ')}` : 'Chưa có điểm kiểm tra của bài này.';
-    const result = await tutorReply({ message: req.body.message, lesson: found.lesson, grade: found.course.grade, progressSummary: summary });
+    const mlFeatures = buildLearnerFeatures({
+      attempts: recent,
+      progressDocs: [progress],
+      totalLessons: found.course.lessonCount,
+      grade: found.course.grade,
+      assessmentType: 'lesson'
+    });
+    let learnerSignal = null;
+    try { learnerSignal = await predictOutcome({ features: mlFeatures }); } catch (_error) { /* ML is an optional signal for the tutor. */ }
+    const result = await runLearningAgent({
+      message: req.body.message,
+      lesson: { ...found.lesson, subjectCode: found.course.subjectCode, subjectName: found.course.subjectName },
+      grade: found.course.grade,
+      progressSummary: summary,
+      learnerSignal
+    });
+    queueN8nEvent('learning.tutor.used', {
+      grade: found.course.grade,
+      subjectCode: found.course.subjectCode,
+      agentMode: result.mode,
+      toolCount: result.agent?.toolsUsed?.length || 0,
+      fallback: Boolean(result.agent?.fallback)
+    });
     res.json({ ...result, lessonId: found.lesson.id });
   } catch (error) { next(error); }
 });
