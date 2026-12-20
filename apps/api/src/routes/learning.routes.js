@@ -553,7 +553,7 @@ router.post('/tutor', AI_LIMIT, async (req, res, next) => {
     if (!found) return res.status(404).json({ error: 'Không tìm thấy bài học.' });
     const progress = await loadProgress(req.session.user.id, found.course.id);
     if (!isLessonUnlocked(found.course, found.lesson, progress)) return res.status(423).json({ error: 'Hãy mở khóa bài học trước khi hỏi trợ giảng.' });
-    const recent = await AssessmentAttempt.find({ user: req.session.user.id, courseId: found.course.id, lessonId: found.lesson.id }).sort({ createdAt: -1 }).limit(3).select('score type passed').lean();
+    const recent = await AssessmentAttempt.find({ user: req.session.user.id, courseId: found.course.id, lessonId: found.lesson.id }).sort({ createdAt: -1 }).limit(3).select('score type passed createdAt').lean();
     const summary = recent.length ? `Điểm gần đây: ${recent.map((item) => `${item.type} ${item.score}/100`).join(', ')}` : 'Chưa có điểm kiểm tra của bài này.';
     const mlFeatures = buildLearnerFeatures({
       attempts: recent,
@@ -566,7 +566,7 @@ router.post('/tutor', AI_LIMIT, async (req, res, next) => {
     try { learnerSignal = await predictOutcome({ features: mlFeatures }); } catch (_error) { /* ML is an optional signal for the tutor. */ }
     const result = await runLearningAgent({
       message: req.body.message,
-      lesson: found.lesson,
+      lesson: { ...found.lesson, subjectCode: found.course.subjectCode, subjectName: found.course.subjectName },
       grade: found.course.grade,
       progressSummary: summary,
       learnerSignal
