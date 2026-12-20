@@ -1,4 +1,4 @@
-FROM docker.n8n.io/n8nio/n8n:3.6.8
+FROM n8nio/n8n:3.6.8
 
 COPY --chown=node:node database-config.js entrypoint.js /opt/htm-n8n/
 
