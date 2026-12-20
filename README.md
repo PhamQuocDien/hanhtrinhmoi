@@ -1,4 +1,19 @@
-# Hành Trình Mới — V8.1.0
+# Hành Trình Mới — V8.2.0
+
+V8.2.0 bổ sung HTM Learning Agent với bộ công cụ đọc giới hạn theo ngữ cảnh bài học, tiến độ và tín hiệu HTM Neural; n8n nhận sự kiện học tập đã lọc dữ liệu cá nhân để điều phối workflow bên ngoài. Agent không có quyền sửa tài khoản, thay đổi điểm, mở khóa bài học hoặc đọc dữ liệu người học khác. n8n được cấu hình tùy chọn, gửi sự kiện theo kiểu best-effort và không chặn luồng học tập nếu webhook tạm ngừng.
+
+Xem n8n-workflows/README.md để nhập workflow và kết nối webhook.
+
+## V8.2.0 — HTM Learning Agent và n8n
+
+- Thay trợ giảng trực tiếp bằng Agent có bước lập kế hoạch và tối đa ba công cụ đọc an toàn: ngữ cảnh bài, tóm tắt tiến độ, tín hiệu ML và chiến lược học.
+- Chỉ giữ dữ liệu trong phạm vi yêu cầu hiện tại; không thêm bộ nhớ hội thoại lâu dài và không gửi thông tin định danh cho n8n.
+- Bổ sung API quản trị GET /api/admin/ai/agent-status để xem trạng thái Agent và n8n.
+- Gửi các sự kiện assessment.completed, tutor.used và ml.retrained tới một webhook n8n đã xác thực bằng Header Auth.
+- Bổ sung workflow mẫu HTM Learning Event Intake, kiểm tra loại sự kiện và lọc dữ liệu trước khi ghi vào execution history.
+- Thêm kiểm thử cho giới hạn công cụ, đầu ra Agent, allowlist sự kiện và bảo vệ dữ liệu cá nhân.
+
+
 
 V8.1.0 bổ sung **HTM AI / HTM Neural Learning Predictor**: mạng neural nội bộ 8–6–1 dự đoán khả năng đạt bài kiểm tra kế tiếp từ đặc trưng tiến độ và kết quả học tập. Mô hình học online sau mỗi bài kiểm tra, lưu mẫu huấn luyện chỉ gồm vector số đã ẩn danh và nhãn đạt/chưa đạt, tự huấn luyện lại khi đủ dữ liệu, đồng thời cung cấp trạng thái và chức năng huấn luyện lại cho quản trị viên. AI sinh ngôn ngữ Gemini vẫn là thành phần tùy chọn; HTM ML chạy nội bộ, không cần API AI ngoài.
 
