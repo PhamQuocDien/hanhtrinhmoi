@@ -240,7 +240,7 @@ function openStudyLesson(lessonId) {
   activeAssessmentPanelId = 'careerQuizPanel';
   document.getElementById('courseFinalQuizPanel').hidden = true;
   if (assessmentDraftTimer) clearTimeout(assessmentDraftTimer);
-  panel.innerHTML = `<span class="lesson-study-label">BÀI HỌC · ${lesson.minutes} PHÚT</span><h3>${escapeHtml(lesson.title)}</h3><p><strong>Mục tiêu:</strong> ${escapeHtml(lesson.objective)}</p>${renderUniversityTheory(lesson.theory)}${renderLessonLearningGuide(lesson.learningGuide)}${renderQualityProfile(lesson.qualityProfile)}${renderVideo(lesson)}<div class="lesson-study-grid"><article><strong>VÍ DỤ / CÁCH LÀM</strong><p>${escapeHtml(lesson.example || lesson.material)}</p></article><article><strong>THỰC HÀNH</strong><p>${escapeHtml(lesson.practice)}</p><p><strong>SẢN PHẨM:</strong> ${escapeHtml(lesson.deliverable)}</p></article></div>${renderCodeLab(lesson)}<div class="career-practice-actions"><label>Số câu<select class="form-input" id="careerPracticeCount"><option value="5">5 câu</option><option value="10" selected>10 câu</option><option value="15">15 câu</option><option value="20">20 câu</option><option value="30">30 câu</option></select></label><label>Ma trận mức độ<select class="form-input" id="careerPracticePreset"><option value="foundation">Củng cố · dễ nhiều hơn</option><option value="standard" selected>Tiêu chuẩn · cân bằng</option><option value="challenge">Thử thách · vận dụng cao</option></select></label><button type="button" class="button button-primary" id="startCareerPractice">Tạo đề 10 câu ↗</button><span class="footer-muted">Đề chỉ lấy câu đã được duyệt trong đúng bài; hệ thống cân bằng dạng câu hỏi, độ khó, mức tư duy và ưu tiên câu chưa gặp.</span></div><div id="careerQuizPanel" class="career-quiz-panel" hidden></div><div class="dialog-actions"><button type="button" class="button button-primary" id="markLessonComplete" ${completed.has(lesson.id) ? 'disabled' : ''}>${completed.has(lesson.id) ? 'Đã hoàn thành ✓' : 'Đánh dấu đã học xong'}</button><span class="footer-muted">Hãy đọc và thực hành trước khi hoàn thành.</span></div>`;
+  panel.innerHTML = `<span class="lesson-study-label">BÀI HỌC · ${lesson.minutes} PHÚT</span><h3>${escapeHtml(lesson.title)}</h3><p><strong>Mục tiêu:</strong> ${escapeHtml(lesson.objective)}</p>${renderUniversityTheory(lesson.theory)}${renderLessonLearningGuide(lesson.learningGuide)}${renderQualityProfile(lesson.qualityProfile)}${renderVideo(lesson)}<div class="lesson-study-grid"><article><strong>VÍ DỤ / CÁCH LÀM</strong><p>${escapeHtml(lesson.example || lesson.material)}</p></article><article><strong>THỰC HÀNH</strong><p>${escapeHtml(lesson.practice)}</p><p><strong>SẢN PHẨM:</strong> ${escapeHtml(lesson.deliverable)}</p></article></div>${renderCodeLab(lesson)}${activeUser && currentProgress?.enrolled ? '<section class="career-ai-tutor"><div class="career-ai-tutor-head"><div><span>HTM BRAIN · TRỢ GIẢNG CNTT</span><h4>Hỏi về bài học này</h4><p>Trợ giảng tìm trong học liệu của đúng khóa học trước khi trả lời.</p></div><b>✦</b></div><form id="careerTutorForm"><textarea id="careerTutorMessage" rows="3" maxlength="1500" required placeholder="Ví dụ: Giải thích vì sao stack hoạt động theo LIFO..."></textarea><div class="career-ai-tutor-actions"><small>Không đọc dữ liệu của học viên khác và không tự chấm điểm.</small><button type="submit" class="button button-primary" id="careerTutorSubmit">Hỏi HTM Brain ↗</button></div></form><div id="careerTutorReply" class="career-ai-tutor-reply" hidden></div></section>' : ''}<div class="career-practice-actions"><label>Số câu<select class="form-input" id="careerPracticeCount"><option value="5">5 câu</option><option value="10" selected>10 câu</option><option value="15">15 câu</option><option value="20">20 câu</option><option value="30">30 câu</option></select></label><label>Ma trận mức độ<select class="form-input" id="careerPracticePreset"><option value="foundation">Củng cố · dễ nhiều hơn</option><option value="standard" selected>Tiêu chuẩn · cân bằng</option><option value="challenge">Thử thách · vận dụng cao</option></select></label><button type="button" class="button button-primary" id="startCareerPractice">Tạo đề 10 câu ↗</button><span class="footer-muted">Đề chỉ lấy câu đã được duyệt trong đúng bài; hệ thống cân bằng dạng câu hỏi, độ khó, mức tư duy và ưu tiên câu chưa gặp.</span></div><div id="careerQuizPanel" class="career-quiz-panel" hidden></div><div class="dialog-actions"><button type="button" class="button button-primary" id="markLessonComplete" ${completed.has(lesson.id) ? 'disabled' : ''}>${completed.has(lesson.id) ? 'Đã hoàn thành ✓' : 'Đánh dấu đã học xong'}</button><span class="footer-muted">Hãy đọc và thực hành trước khi hoàn thành.</span></div>`;
   panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   document.getElementById('careerPracticeCount')?.addEventListener('change', (event) => { const button = document.getElementById('startCareerPractice'); if (button) button.textContent = `Tạo đề ${event.currentTarget.value} câu ↗`; });
   document.getElementById('lessonCodeLanguage')?.addEventListener('change', (event) => {
@@ -252,6 +252,36 @@ function openStudyLesson(lessonId) {
     const status = document.getElementById('lessonCodeStatus'); if (status) status.textContent = 'Chưa chạy';
   });
   document.getElementById('runLessonCode')?.addEventListener('click', executeLessonCode);
+  document.getElementById('careerTutorForm')?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const message = document.getElementById('careerTutorMessage').value.trim();
+    if (!message || !currentCourse || !selectedLesson) return;
+    const button = document.getElementById('careerTutorSubmit');
+    const reply = document.getElementById('careerTutorReply');
+    button.disabled = true;
+    button.textContent = 'Đang tra cứu...';
+    reply.hidden = false;
+    reply.textContent = 'HTM Brain đang tìm học liệu trong khóa học này...';
+    try {
+      const data = await apiRequest('/api/career/tutor', {
+        method: 'POST',
+        body: JSON.stringify({ courseId: currentCourse.id, lessonId: selectedLesson.id, message })
+      });
+      const sources = (data.sources || []).map((source) => '<li>' + escapeHtml(source.title) + ' · ' + escapeHtml(source.sectionTitle || '') + '</li>').join('');
+      reply.innerHTML = '<div class="career-ai-reply-label">' + (data.mode === 'gemini-ai' ? '✦ HTM Brain · Gemini + kho tri thức' : '✦ HTM Brain · kho tri thức nội bộ') + '</div>' +
+        '<p>' + escapeHtml(data.answer || '').replace(/\n/g, '<br>') + '</p>' +
+        (data.followUp ? '<small>' + escapeHtml(data.followUp) + '</small>' : '') +
+        (data.confidenceNote ? '<small class="career-ai-confidence">' + escapeHtml(data.confidenceNote) + '</small>' : '') +
+        (sources ? '<div class="career-ai-sources"><strong>Nguồn đã truy xuất</strong><ul>' + sources + '</ul></div>' : '');
+      document.getElementById('careerTutorMessage').value = '';
+    } catch (error) {
+      reply.textContent = error.message || 'HTM Brain chưa thể trả lời lúc này.';
+    } finally {
+      button.disabled = false;
+      button.textContent = 'Hỏi HTM Brain ↗';
+    }
+  });
+
   document.getElementById('startCareerPractice')?.addEventListener('click', () => startCareerAssessment(lesson));
   document.getElementById('careerQuizPanel')?.addEventListener('change', scheduleCareerDraftSave);
   document.getElementById('careerQuizPanel')?.addEventListener('click', async (event) => {

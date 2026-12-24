@@ -297,7 +297,12 @@ document.getElementById('tutorForm').addEventListener('submit', async (event) =>
   reply.textContent = 'Trợ giảng đang chuẩn bị câu trả lời...';
   try {
     const data = await apiRequest('/api/learning/tutor', { method: 'POST', body: JSON.stringify({ lessonId, message }) });
-    reply.innerHTML = `<div class="tutor-reply-label">${data.mode === 'gemini-ai' ? '✦ Trợ giảng AI' : '✦ Trợ giảng học tập'}</div><p>${escapeHtml(data.answer).replace(/\n/g, '<br>')}</p>${data.followUp ? `<small>${escapeHtml(data.followUp)}</small>` : ''}`;
+    const sourceItems = (data.sources || []).map((source) => '<li>' + escapeHtml(source.title) + ' · ' + escapeHtml(source.sectionTitle || '') + '</li>').join('');
+    reply.innerHTML = '<div class="tutor-reply-label">' + (data.mode === 'gemini-ai' ? '✦ HTM Brain · Gemini + kho tri thức' : '✦ HTM Brain · kho tri thức nội bộ') + '</div>' +
+      '<p>' + escapeHtml(data.answer || '').replace(/\n/g, '<br>') + '</p>' +
+      (data.followUp ? '<small>' + escapeHtml(data.followUp) + '</small>' : '') +
+      (data.confidenceNote ? '<small class="tutor-confidence-note">' + escapeHtml(data.confidenceNote) + '</small>' : '') +
+      (sourceItems ? '<div class="tutor-sources"><strong>Nguồn đã truy xuất</strong><ul>' + sourceItems + '</ul></div>' : '');
     document.getElementById('tutorMessage').value = '';
   } catch (error) {
     reply.textContent = error.message;

@@ -231,3 +231,22 @@
   .course-dialog .lesson-study-grid{grid-template-columns:1fr}
   .course-dialog .dialog-actions{padding:12px 16px;gap:10px}
 }
+
+
+/* HTM Brain: career-course tutor, grounded in this course's internal learning corpus. */
+.career-ai-tutor{margin:20px 0;padding:20px;border:1px solid #cfe2f0;border-radius:16px;background:linear-gradient(145deg,#f3f9ff,#fff 72%);color:#365b74}
+.career-ai-tutor-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:14px}
+.career-ai-tutor-head>div>span,.career-ai-reply-label{font-size:10px;font-weight:900;letter-spacing:.09em;color:#2777a5}
+.career-ai-tutor-head h4{font-size:19px;line-height:1.4;color:#183f5c;margin:5px 0}
+.career-ai-tutor-head p{font-size:13px;line-height:1.7;color:#668198;margin:0}
+.career-ai-tutor-head>b{font-size:24px;color:#4a94bd}
+.career-ai-tutor textarea{width:100%;min-height:76px;padding:12px 14px;border:1px solid #d5e4ee;border-radius:10px;background:#fff;color:#173b55;font:inherit;font-size:14px;line-height:1.7;resize:vertical}
+.career-ai-tutor-actions{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:10px}
+.career-ai-tutor-actions small,.career-ai-tutor-reply small{font-size:11px;line-height:1.7;color:#70879a}
+.career-ai-tutor-reply{margin-top:15px;padding:15px;border:1px solid #dfeaf2;border-radius:11px;background:#fff;color:#3d5d74}
+.career-ai-tutor-reply p{font-size:14px;line-height:1.85;white-space:normal;margin:8px 0}
+.career-ai-confidence{display:block;margin-top:8px}
+.career-ai-sources{border-top:1px solid #e8eff4;margin-top:12px;padding-top:10px;font-size:12px;color:#537189}
+.career-ai-sources ul{padding-left:18px;margin:6px 0 0;display:grid;gap:4px}
+.career-ai-sources li{font-size:11px;line-height:1.65}
+@media(max-width:620px){.career-ai-tutor{padding:14px}.career-ai-tutor-actions{align-items:stretch;flex-direction:column}.career-ai-tutor-actions .button{width:100%}}

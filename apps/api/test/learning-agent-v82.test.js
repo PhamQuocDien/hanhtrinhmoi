@@ -15,8 +15,10 @@ const {
 test('HTM Learning Agent exposes a bounded read-only tool registry', () => {
   const status = getLearningAgentStatus();
   assert.equal(status.version, AGENT_VERSION);
-  assert.equal(status.maxToolCalls, 3);
-  assert.equal(status.orchestration, 'bounded-read-only-tools');
+  assert.equal(status.maxToolCalls, 4);
+  assert.ok(['bounded-tools-with-gemini-planning', 'bounded-local-rag-tools'].includes(status.orchestration));
+  assert.equal(status.localKnowledgeReady, true);
+  assert.ok(status.tools.includes('search_learning_knowledge'));
   assert.ok(status.tools.every((name) => TOOL_NAMES.includes(name)));
   assert.match(status.policy, /No account mutations/);
 });
@@ -35,7 +37,8 @@ test('agent planner rejects arbitrary or duplicate tools and caps tool calls', (
   assert.deepEqual(result.toolCalls.map((item) => item.name), [
     'get_lesson_context',
     'get_progress_snapshot',
-    'get_learning_signal'
+    'get_learning_signal',
+    'get_study_strategy'
   ]);
 });
 
@@ -74,4 +77,33 @@ test('agent tools only return the current request lesson and progress context', 
 test('agent answer parser requires a bounded non-empty answer', () => {
   assert.equal(parseAgentAnswer('{"answer":"Giải từng bước nhé","followUp":"Em thử lại nhé"}').followUp, 'Em thử lại nhé');
   assert.throws(() => parseAgentAnswer('{"answer":""}'), /HTM_AGENT_EMPTY_ANSWER/);
+});
+
+
+test('agent context keeps only the authorized course scope and does not retain raw imported text', () => {
+  const context = buildAgentContext({
+    grade: 8,
+    lesson: { title: 'Stack', subjectName: 'Cấu trúc dữ liệu', subjectCode: 'ict', objective: 'Hiểu LIFO', parts: [] },
+    knowledgeContext: { scope: 'career', courseId: 'dsa-101', lessonId: 'stack-01', courseTitle: 'Data Structures' },
+    knowledgeDocuments: [{ title: 'Approved notes', extractedText: 'PRIVATE ANSWER KEY', body: 'Approved explanation' }]
+  });
+  assert.equal(context.knowledgeContext.scope, 'career');
+  assert.equal(context.knowledgeContext.courseId, 'dsa-101');
+  assert.equal(context.knowledgeContext.grade, 8);
+  assert.equal(context.knowledgeDocuments[0].body, 'Approved explanation');
+  assert.equal('extractedText' in context.knowledgeDocuments[0], false);
+});
+
+test('knowledge search tool can only expose the supplied course-local retrieval results', () => {
+  const context = buildAgentContext({
+    grade: 8,
+    lesson: { title: 'Stack', subjectName: 'Cấu trúc dữ liệu', subjectCode: 'ict', objective: 'Hiểu LIFO', parts: [] },
+    knowledgeContext: { scope: 'career', courseId: 'dsa-101', lessonId: 'stack-01' }
+  });
+  const result = executeAgentTool('search_learning_knowledge', context, 'LIFO', [
+    { title: 'Stack', sectionTitle: 'Khái niệm', text: 'Stack là LIFO.', sourceStatus: 'draft-teacher-review-required', courseId: 'dsa-101', score: 1 }
+  ]);
+  assert.equal(result.tool, 'search_learning_knowledge');
+  assert.equal(result.result[0].text, 'Stack là LIFO.');
+  assert.equal(executeAgentTool('delete_user', context, ''), null);
 });

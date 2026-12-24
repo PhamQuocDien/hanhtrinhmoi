@@ -564,12 +564,34 @@ router.post('/tutor', AI_LIMIT, async (req, res, next) => {
     });
     let learnerSignal = null;
     try { learnerSignal = await predictOutcome({ features: mlFeatures }); } catch (_error) { /* ML is an optional signal for the tutor. */ }
+    const publishedKnowledge = await ContentEntry.find({
+      status: 'published',
+      grade: found.course.grade,
+      programCode: found.course.programCode,
+      subjectCode: found.course.subjectCode,
+      $or: [
+        { contentType: 'lesson', lessonId: found.lesson.id },
+        { contentType: 'course', lessonId: '' }
+      ]
+    }).select('title objective theory lecture practice body lessonId courseId subjectCode grade programCode updatedAt')
+      .sort({ updatedAt: -1 }).limit(12).lean();
     const result = await runLearningAgent({
       message: req.body.message,
       lesson: { ...found.lesson, subjectCode: found.course.subjectCode, subjectName: found.course.subjectName },
       grade: found.course.grade,
       progressSummary: summary,
-      learnerSignal
+      learnerSignal,
+      knowledgeContext: {
+        scope: 'school',
+        grade: found.course.grade,
+        programCode: found.course.programCode,
+        subjectCode: found.course.subjectCode,
+        courseId: found.course.id,
+        lessonId: found.lesson.id,
+        unitTitle: found.unit.title,
+        courseTitle: found.course.subjectName
+      },
+      knowledgeDocuments: publishedKnowledge
     });
     queueN8nEvent('learning.tutor.used', {
       grade: found.course.grade,

@@ -25,6 +25,16 @@
       <p class="notice-banner" id="mlModelNotice">Đang tải trạng thái mô hình.</p>
       <div class="panel-actions"><button class="button button-quiet" id="refreshMlModel" type="button">Làm mới trạng thái</button><button class="button button-primary" id="retrainMlModel" type="button">Huấn luyện lại mô hình</button></div>
     </section>
+    <section class="panel admin-panel" id="htmBrainPanel">
+      <div class="panel-heading"><div><h2>HTM Brain · AI Agent & kho tri thức nội bộ</h2><p class="panel-subtitle">Trợ giảng có khả năng truy xuất học liệu phổ thông và CNTT, đọc tiến độ của chính người học, rồi dùng ML làm tín hiệu gợi ý.</p></div><span class="pill" id="brainState">ĐANG TẢI</span></div>
+      <div class="stats-grid">
+        <article class="stat-card"><span class="stat-label">Kho tri thức</span><span class="stat-value" id="brainKnowledgeState">—</span><span class="stat-note">RAG nội bộ · BM25 tiếng Việt</span></article>
+        <article class="stat-card"><span class="stat-label">AI tạo sinh</span><span class="stat-value" id="brainProviderState">—</span><span class="stat-note">Gemini là bộ máy tùy chọn</span></article>
+        <article class="stat-card"><span class="stat-label">Công cụ Agent</span><span class="stat-value" id="brainToolCount">—</span><span class="stat-note">Giới hạn công cụ đọc dữ liệu</span></article>
+      </div>
+      <p class="notice-banner" id="brainNotice">Đang tải trạng thái HTM Brain.</p>
+      <div class="panel-actions"><button class="button button-quiet" id="refreshBrainStatus" type="button">Làm mới trạng thái HTM Brain</button></div>
+    </section>
     <section class="panel admin-panel"><div class="panel-heading"><div><h2>Khung chương trình</h2><p class="panel-subtitle">Tiểu học, THCS và THPT; nội dung cần giáo viên duyệt trước khi công bố.</p></div><span class="pill">LỚP 1–12</span></div><div class="level-cards"><article><span>01</span><strong>Tiểu học</strong><small>Lớp 1–5</small></article><article><span>02</span><strong>Trung học cơ sở</strong><small>Lớp 6–9</small></article><article><span>03</span><strong>Trung học phổ thông</strong><small>Lớp 10–12 · có môn lựa chọn</small></article></div><p class="notice-banner">Khung lộ trình do hệ thống dựng là bản nháp theo Chương trình GDPT 2018; cần đối chiếu kế hoạch giáo dục của trường, tổ hợp môn lớp 10–12 và SGK đang sử dụng.</p></section>
     <section class="panel admin-panel"><div class="panel-heading"><div><h2>Khảo sát đầu vào gần đây</h2><p class="panel-subtitle">Phản hồi giúp hiểu mục tiêu học tập của người dùng.</p></div><span id="surveyTotalLabel">ĐANG TẢI</span></div><div class="admin-table-wrap"><table class="data-table"><thead><tr><th>NGƯỜI HỌC</th><th>CẤP HỌC</th><th>MỤC TIÊU</th><th>LĨNH VỰC</th><th>THỜI GIAN</th><th>HOÀN THÀNH</th></tr></thead><tbody id="surveysTable"><tr><td colspan="6">Đang tải dữ liệu…</td></tr></tbody></table></div></section>
   </section>
