@@ -1,5 +1,7 @@
 'use strict';
 
+const subjectRoadmaps = require('./ute-subject-roadmaps');
+
 // Subject directory compiled from the course names discussed for HCMUTE IT.
 // It is a discovery/coverage map, not a claim that every subject is mandatory
 // or that the entries reproduce the official curriculum for a particular cohort.
@@ -165,6 +167,7 @@ function buildPublicDirectory(careerCatalog) {
         .map((course) => ({ id: course.id, title: course.title, code: course.code, groupId: course.groupId }));
       const toolLinks = entry.toolLinks.map((item) => ({ href: item.href, label: item.label }));
       const availability = relatedCourses.length ? 'related' : (toolLinks.length ? 'tool' : 'planned');
+      const roadmapAvailable = Boolean(subjectRoadmaps.SPECS[entry.id]);
       return {
         id: entry.id,
         title: entry.title,
@@ -174,9 +177,10 @@ function buildPublicDirectory(careerCatalog) {
         relatedCourses,
         toolLinks,
         availability,
+        roadmapAvailable,
         availabilityLabel: availability === 'related'
-          ? (toolLinks.length ? 'Có khóa liên quan + công cụ' : 'Có khóa học liên quan')
-          : availability === 'tool' ? 'Có công cụ thực hành' : 'Chưa có lộ trình riêng'
+          ? (toolLinks.length ? 'Có lộ trình riêng + khóa học + công cụ' : 'Có lộ trình riêng + khóa học liên quan')
+          : availability === 'tool' ? 'Có lộ trình riêng + công cụ thực hành' : 'Có lộ trình riêng'
       };
     })
   }));
@@ -188,6 +192,7 @@ function buildPublicDirectory(careerCatalog) {
     summary: {
       groupCount: groups.length,
       subjectCount: subjects.length,
+      roadmapCount: subjects.filter((item) => item.roadmapAvailable).length,
       relatedCourseCount: subjects.filter((item) => item.availability === 'related').length,
       toolCount: subjects.filter((item) => item.availability === 'tool' || (item.availability === 'related' && item.toolLinks.length)).length,
       plannedCount: subjects.filter((item) => item.availability === 'planned').length
