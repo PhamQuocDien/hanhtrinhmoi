@@ -154,7 +154,7 @@ app.use('/api/platform', platformRoutes);
     res.status(500).json({ error: 'Hệ thống gặp lỗi. Vui lòng thử lại sau.' });
   });
 
-  const server = app.listen(PORT, '0.0.0.0', () => console.log(`Hanh Trinh Moi V8.2.0 is listening on port ${PORT} (trust proxy: ${String(app.get('trust proxy'))}, production: ${isProduction}).`));
+  const server = app.listen(PORT, '0.0.0.0', () => console.log(`Hanh Trinh Moi V8.3.0 is listening on port ${PORT} (trust proxy: ${String(app.get('trust proxy'))}, production: ${isProduction}).`));
   const shutdown = async () => {
     server.close(async () => {
       await mongoose.connection.close();
