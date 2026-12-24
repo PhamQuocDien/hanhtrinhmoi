@@ -656,3 +656,84 @@ input[type=checkbox],input[type=radio]{accent-color:var(--htm-primary)}
   .ute-subject-grid{grid-template-columns:1fr}
   .ute-subject-group-heading h3{font-size:17px}
 }
+
+
+/* Dedicated learning roadmaps for the complete UTE subject directory */
+.ute-subject-roadmap-button{
+  width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;
+  padding:10px 12px;border:1px solid #d9e4fb;border-radius:10px;background:#edf3ff;
+  color:#234fba;font:800 11px/1.3 inherit;text-align:left;cursor:pointer;
+  transition:background .18s ease,border-color .18s ease,transform .18s ease
+}
+.ute-subject-roadmap-button:hover{background:#e4edff;border-color:#b7c9f5;transform:translateY(-1px)}
+.ute-subject-roadmap-button:disabled{opacity:.55;cursor:wait;transform:none}
+.ute-subject-roadmap-button span{font-size:15px}
+.ute-roadmap-dialog{
+  width:min(920px,calc(100% - 28px));max-width:920px;max-height:90vh;
+  padding:0;border:1px solid #dce4ef;border-radius:20px;background:#f7f9fc;
+  color:var(--htm-ink);box-shadow:0 24px 80px rgba(16,42,67,.25);overflow:hidden
+}
+.ute-roadmap-dialog::backdrop{background:rgba(9,24,44,.62);backdrop-filter:blur(4px)}
+.ute-roadmap-dialog-head{
+  position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:18px 22px;background:#fff;border-bottom:1px solid var(--htm-line)
+}
+.ute-roadmap-dialog-head>div>span{font-size:9px;font-weight:900;letter-spacing:.14em;color:#8795aa}
+.ute-roadmap-dialog-head h2{margin:5px 0 0;font-size:20px;letter-spacing:-.04em}
+.ute-roadmap-dialog-content{max-height:calc(90vh - 132px);overflow:auto;padding:22px}
+.ute-roadmap-dialog-footer{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 22px;
+  border-top:1px solid var(--htm-line);background:#fff
+}
+.ute-roadmap-dialog-footer>span{font-size:10px;color:#78869b;line-height:1.5}
+.ute-roadmap-dialog-footer .button{flex-shrink:0}
+.ute-roadmap-loading{padding:38px 18px;text-align:center;color:#75839a;font-size:13px}
+.ute-roadmap-body{display:grid;gap:18px}
+.ute-roadmap-kicker{color:#6f7f98;font-size:9px;font-weight:900;letter-spacing:.14em}
+.ute-roadmap-title-row{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.ute-roadmap-title-row h2{margin:0;font-size:26px;line-height:1.2;letter-spacing:-.05em}
+.ute-roadmap-title-row p{margin:7px 0 0;color:#748198;font-size:11px}
+.ute-roadmap-status{flex-shrink:0;padding:7px 10px;border-radius:20px;background:#e8f5ef;color:#247b5a;font-size:9px;font-weight:900}
+.ute-roadmap-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.ute-roadmap-stats>div{display:grid;gap:4px;padding:13px 14px;border:1px solid #e1e8f1;border-radius:13px;background:#fff}
+.ute-roadmap-stats strong{font-size:17px;letter-spacing:-.03em}
+.ute-roadmap-stats span{font-size:10px;color:#78869b}
+.ute-roadmap-overview,.ute-roadmap-assessment{padding:16px 18px;border:1px solid #e2e8f0;border-radius:14px;background:#fff}
+.ute-roadmap-overview h3,.ute-roadmap-assessment h3{margin:0 0 10px;font-size:15px}
+.ute-roadmap-overview ul,.ute-roadmap-assessment ul{margin:0;padding-left:19px;display:grid;gap:7px}
+.ute-roadmap-overview li,.ute-roadmap-assessment li{font-size:11px;line-height:1.65;color:#53627a}
+.ute-roadmap-overview>p{margin:12px 0 0;padding-top:11px;border-top:1px solid #edf0f5;font-size:11px;line-height:1.6;color:#53627a}
+.ute-roadmap-phases{display:grid;gap:13px}
+.ute-roadmap-phase{padding:17px;border:1px solid #dfe6f0;border-radius:15px;background:#fff}
+.ute-roadmap-phase-head>span{font-size:9px;font-weight:900;letter-spacing:.1em;color:#5270b8}
+.ute-roadmap-phase-head h3{margin:5px 0 0;font-size:16px;letter-spacing:-.03em}
+.ute-roadmap-sessions{list-style:none;margin:14px 0 0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.ute-roadmap-sessions li{display:flex;align-items:flex-start;gap:9px;padding:11px;border:1px solid #edf0f5;border-radius:11px;background:#f9fbfe}
+.ute-roadmap-session-number{flex-shrink:0;color:#8794aa;font-size:8px;font-weight:900;letter-spacing:.04em}
+.ute-roadmap-sessions li strong{display:block;font-size:10px;line-height:1.45}
+.ute-roadmap-sessions li p{margin:5px 0 0;color:#8490a3;font-size:9px;line-height:1.55}
+.ute-roadmap-practice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:11px}
+.ute-roadmap-practice>div{padding:11px 13px;border-radius:10px;background:#f0f5ff}
+.ute-roadmap-practice strong{font-size:10px;color:#3b568b}
+.ute-roadmap-practice p{margin:5px 0 0;color:#5d6c84;font-size:10px;line-height:1.6}
+.ute-roadmap-capstone{padding:17px 18px;border-radius:14px;background:#142c48;color:#fff}
+.ute-roadmap-capstone>span{font-size:9px;font-weight:900;letter-spacing:.13em;color:#a9c2eb}
+.ute-roadmap-capstone h3{margin:6px 0 0;font-size:17px}
+.ute-roadmap-capstone p{margin:8px 0 0;color:#d3deed;font-size:11px;line-height:1.7}
+.ute-roadmap-advice{margin:0;padding:12px 14px;border-left:3px solid #7c97d7;background:#edf3ff;color:#435a82;font-size:10px;line-height:1.65}
+.ute-roadmap-notice{padding:12px 14px;border:1px dashed #d8dfeb;border-radius:10px;color:#77849a;font-size:10px;line-height:1.65}
+@media(max-width:760px){
+  .ute-roadmap-dialog{width:calc(100% - 16px);max-height:94vh;border-radius:15px}
+  .ute-roadmap-dialog-content{max-height:calc(94vh - 128px);padding:14px}
+  .ute-roadmap-dialog-head{padding:14px}
+  .ute-roadmap-dialog-head h2{font-size:17px}
+  .ute-roadmap-title-row{display:grid}
+  .ute-roadmap-title-row h2{font-size:22px}
+  .ute-roadmap-stats{gap:7px}
+  .ute-roadmap-stats>div{padding:10px}
+  .ute-roadmap-stats strong{font-size:15px}
+  .ute-roadmap-sessions{grid-template-columns:1fr}
+  .ute-roadmap-practice{grid-template-columns:1fr}
+  .ute-roadmap-phase{padding:13px}
+  .ute-roadmap-dialog-footer{padding:10px 14px}
+}
