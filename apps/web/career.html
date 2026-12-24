@@ -4,8 +4,8 @@
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102a43">
   <title>CNTT & Lộ trình nghề nghiệp — Hành Trình Mới V8.4.0</title>
   <link rel="stylesheet" href="/src/css/main.css"><link rel="stylesheet" href="/src/css/career.css?v=8.4.0"><link rel="stylesheet" href="/src/css/code-lab.css"><link rel="stylesheet" href="/src/css/product-ui.css?v=8.4.0">
-  <script type="module" src="/src/js/career.js?v=8.4.0"></script>
-  <link rel="stylesheet" href="/src/css/core-ui.css?v=9.1.0">
+  <script type="module" src="/src/js/career.js?v=8.5.0"></script>
+  <link rel="stylesheet" href="/src/css/core-ui.css?v=9.2.0">
 </head>
 <body class="career-page">
   <header class="app-header">
@@ -74,7 +74,7 @@
             <option value="">Tất cả tình trạng</option>
             <option value="related">Có khóa học liên quan</option>
             <option value="tool">Có công cụ thực hành</option>
-            <option value="planned">Chưa có lộ trình riêng</option>
+            <option value="planned">Chưa có khóa học chi tiết</option>
           </select>
         </label>
       </div>
@@ -96,6 +96,7 @@
     <aside class="career-disclaimer"><strong>Lưu ý:</strong> Mã học phần được dùng theo danh sách bạn cung cấp. Nội dung lộ trình V8.4.0 là bản khung thực hành do dự án biên soạn, chưa được xác nhận thay thế đề cương hay tài liệu chính thức của trường.</aside>
     <footer class="career-footer"><a class="brand" href="/"><span class="brand-mark">H<span>.</span></span><span class="brand-name">hành trình <strong>mới</strong></span></a><span>V8.4.0 · 9 nhóm ngành CNTT</span><a href="/teacher.html">Khu vực giáo viên</a></footer>
   </main>
+  <dialog id="uteSubjectRoadmapDialog" class="ute-roadmap-dialog" aria-labelledby="uteSubjectRoadmapDialogTitle"><div class="ute-roadmap-dialog-head"><div><span>HÀNH TRÌNH MỚI · UTE</span><h2 id="uteSubjectRoadmapDialogTitle">Lộ trình riêng từng học phần</h2></div><button type="button" class="dialog-close" id="closeUteSubjectRoadmap" aria-label="Đóng lộ trình">×</button></div><div id="uteSubjectRoadmapContent" class="ute-roadmap-dialog-content"><div class="ute-roadmap-loading">Chọn một môn để xem lộ trình.</div></div><div class="ute-roadmap-dialog-footer"><span>Lộ trình tự học tham khảo · Có thể điều chỉnh theo đề cương lớp.</span><button type="button" class="button button-quiet" id="closeUteSubjectRoadmapFooter">Đóng</button></div></dialog>
   <dialog id="courseDialog" class="course-dialog"><div class="dialog-heading"><div><span class="section-kicker" id="dialogCourseCode">KHÓA HỌC</span><h2 id="dialogCourseTitle">Lộ trình khóa học</h2><p id="dialogCourseDescription"></p></div><button class="dialog-close" id="closeCourseDialog" aria-label="Đóng">×</button></div><div id="dialogCourseMeta" class="dialog-course-meta"></div><div id="dialogCourseQuality" class="dialog-course-quality"></div><div id="courseSpecialTools" class="course-special-tools"></div><div id="dialogModules" class="dialog-modules"></div><div id="moduleAssessmentPanel" class="career-quiz-panel" hidden></div><section id="courseFinalAssessment" class="course-final-assessment"><div class="course-final-heading"><div><span class="lesson-study-label">ĐÁNH GIÁ TỔNG KẾT</span><h3>Bài kiểm tra cuối khóa</h3><p id="courseFinalStatus">Hoàn thành toàn bộ bài học để mở khóa bài kiểm tra cuối khóa.</p></div><button type="button" class="button button-primary" id="startCourseFinalAssessment" disabled>Hoàn thành bài học để mở khóa</button></div><div id="courseFinalQuizPanel" class="career-quiz-panel" hidden></div></section><section id="courseCertificatePanel" class="course-certificate-panel" hidden></section><div id="lessonPanel" class="lesson-study-panel" hidden></div><div class="dialog-actions"><button class="button button-primary" id="enrollCourseButton">Thêm vào lộ trình</button><button class="button button-quiet" id="closeCourseFooter">Đóng</button></div></dialog>
   <div id="toastRegion" class="toast-region" aria-live="polite"></div>
 </body></html>

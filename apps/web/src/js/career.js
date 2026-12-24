@@ -33,6 +33,44 @@ function renderGroups() {
   groupGrid.innerHTML = catalogData.groups.map((group) => `<button type="button" class="it-group-card ${activeGroupId === group.id ? 'is-selected' : ''}" data-group="${escapeHtml(group.id)}" aria-pressed="${activeGroupId === group.id}"><span class="it-group-number">${String(group.number).padStart(2, '0')}</span><div class="it-group-card-copy"><h3>${escapeHtml(group.title)}</h3><p>${escapeHtml(group.description || group.englishTitle || '')}</p><div class="it-group-careers">${(group.careers || []).slice(0, 3).map((career) => `<span>${escapeHtml(career)}</span>`).join('')}</div></div><div class="it-group-stat"><strong>${Number(group.courseCount || 0)}</strong><span>khóa</span><strong>${Number(group.lessonCount || 0)}</strong><span>bài học</span></div></button>`).join('');
 }
 
+function renderSubjectRoadmap(roadmap) {
+  const subject = subjectDirectoryData?.groups.flatMap((group) => group.subjects).find((item) => item.id === roadmap.subjectId);
+  const group = subjectDirectoryData?.groups.find((item) => item.subjects.some((entry) => entry.id === roadmap.subjectId));
+  return '<div class="ute-roadmap-body">' +
+    '<div class="ute-roadmap-kicker">UTE SUBJECT ROADMAP · LỘ TRÌNH TỰ HỌC</div>' +
+    '<div class="ute-roadmap-title-row"><div><h2>' + escapeHtml(roadmap.title) + '</h2><p>' + escapeHtml(group?.title || 'Danh mục học phần UTE') + ' · ' + escapeHtml(subject?.requirementLabel || '') + '</p></div><span class="ute-roadmap-status">Đã thiết kế lộ trình riêng</span></div>' +
+    '<div class="ute-roadmap-stats"><div><strong>' + escapeHtml(roadmap.duration) + '</strong><span>Thời lượng gợi ý</span></div><div><strong>' + Number(roadmap.sessionCount) + '</strong><span>Buổi học</span></div><div><strong>' + Number(roadmap.phaseCount) + '</strong><span>Chặng học</span></div></div>' +
+    '<section class="ute-roadmap-overview"><h3>Mục tiêu đầu ra</h3><ul>' + roadmap.outcomes.map((item) => '<li>' + escapeHtml(item) + '</li>').join('') + '</ul><p><strong>Kiến thức nên có trước:</strong> ' + escapeHtml(roadmap.prerequisites) + '</p></section>' +
+    '<div class="ute-roadmap-phases">' + roadmap.phases.map((phase) =>
+      '<section class="ute-roadmap-phase"><div class="ute-roadmap-phase-head"><span>CHẶNG ' + String(phase.number).padStart(2, '0') + ' · ' + escapeHtml(phase.stage) + '</span><h3>' + escapeHtml(phase.title) + '</h3></div>' +
+      '<ol class="ute-roadmap-sessions">' + phase.sessions.map((session) =>
+        '<li><span class="ute-roadmap-session-number">BUỔI ' + String(session.number).padStart(2, '0') + '</span><div><strong>' + escapeHtml(session.title) + '</strong><p>' + escapeHtml(session.focus) + '</p></div></li>'
+      ).join('') + '</ol>' +
+      '<div class="ute-roadmap-practice"><div><strong>Bài thực hành của chặng</strong><p>' + escapeHtml(phase.practice) + '</p></div><div><strong>Sản phẩm cần hoàn thành</strong><p>' + escapeHtml(phase.deliverable) + '</p></div></div></section>'
+    ).join('') + '</div>' +
+    '<section class="ute-roadmap-capstone"><span>SẢN PHẨM TỔNG KẾT</span><h3>Capstone / Bài tổng hợp</h3><p>' + escapeHtml(roadmap.capstone) + '</p></section>' +
+    '<section class="ute-roadmap-assessment"><h3>Cách tự đánh giá</h3><ul>' + roadmap.assessment.map((item) => '<li>' + escapeHtml(item) + '</li>').join('') + '</ul></section>' +
+    '<p class="ute-roadmap-advice">' + escapeHtml(roadmap.studyAdvice) + '</p>' +
+    '<aside class="ute-roadmap-notice">' + escapeHtml(roadmap.notice) + '</aside></div>';
+}
+
+async function openSubjectRoadmap(subjectId, button) {
+  const dialog = document.getElementById('uteSubjectRoadmapDialog');
+  const content = document.getElementById('uteSubjectRoadmapContent');
+  if (!dialog || !content) return;
+  content.innerHTML = '<div class="ute-roadmap-loading">Đang tải lộ trình môn học…</div>';
+  if (!dialog.open) dialog.showModal();
+  if (button) button.disabled = true;
+  try {
+    const roadmap = await apiRequest('/api/career/subjects/' + encodeURIComponent(subjectId) + '/roadmap');
+    content.innerHTML = renderSubjectRoadmap(roadmap);
+  } catch (error) {
+    content.innerHTML = '<div class="ute-subject-empty">Không tải được lộ trình: ' + escapeHtml(error.message || 'Lỗi kết nối') + '.</div>';
+  } finally {
+    if (button) button.disabled = false;
+  }
+}
+
 function renderSubjectDirectory() {
   if (!subjectDirectoryGrid || !subjectDirectoryData) return;
   const query = (document.getElementById('uteSubjectSearch')?.value || '').trim().toLocaleLowerCase('vi-VN');
@@ -56,9 +94,8 @@ function renderSubjectDirectory() {
           '<a class="ute-subject-tool-link" href="' + escapeHtml(tool.href) + '">' + escapeHtml(tool.label) + ' <span aria-hidden="true">↗</span></a>'
         ).join('');
         const availabilityClass = item.availability === 'related' ? 'has-related-course' : item.availability === 'tool' ? 'has-practice-tool' : 'planned-subject';
-        const resources = related || tools
-          ? '<div class="ute-subject-resources">' + related + tools + '</div>'
-          : '<div class="ute-subject-no-resource">Lộ trình riêng đang chờ biên soạn.</div>';
+        const roadmapButton = '<button type="button" class="ute-subject-roadmap-button" data-subject-roadmap="' + escapeHtml(item.id) + '">Xem lộ trình riêng <span aria-hidden="true">↗</span></button>';
+        const resources = '<div class="ute-subject-resources">' + roadmapButton + related + tools + '</div>';
         return '<article class="ute-subject-card">' +
           '<div class="ute-subject-card-top"><span class="ute-subject-requirement">' + escapeHtml(item.requirementLabel) + '</span>' +
           '<span class="ute-subject-availability ' + availabilityClass + '">' + escapeHtml(item.availabilityLabel) + '</span></div>' +
@@ -79,7 +116,8 @@ function renderSubjectDirectory() {
       '<div><strong>' + total + '</strong><span>học phần đã tổng hợp</span></div>' +
       '<div><strong>' + related + '</strong><span>có khóa học liên quan</span></div>' +
       '<div><strong>' + tool + '</strong><span>có công cụ thực hành</span></div>' +
-      '<div><strong>' + planned + '</strong><span>chưa có lộ trình riêng</span></div>';
+      '<div><strong>' + Number(subjectDirectoryData.summary?.roadmapCount || total) + '</strong><span>có lộ trình riêng</span></div>' +
+      '<div><strong>' + planned + '</strong><span>chưa có khóa học chi tiết</span></div>';
   }
 }
 
@@ -94,7 +132,7 @@ async function loadSubjectDirectory() {
       ).join('');
     }
     const intro = document.getElementById('uteSubjectDirectoryIntro');
-    if (intro) intro.textContent = subjectDirectoryData.summary.groupCount + ' nhóm kiến thức · ' + subjectDirectoryData.summary.subjectCount + ' học phần đã tổng hợp. Có thể mở khóa học bổ trợ hoặc công cụ thực hành khi được liên kết.';
+    if (intro) intro.textContent = subjectDirectoryData.summary.groupCount + ' nhóm kiến thức · ' + subjectDirectoryData.summary.subjectCount + ' học phần · ' + Number(subjectDirectoryData.summary.roadmapCount || 0) + ' lộ trình riêng. Mỗi môn có các chặng, buổi học, thực hành và sản phẩm tổng kết.';
     const disclaimer = document.getElementById('uteSubjectDisclaimer');
     if (disclaimer) disclaimer.textContent = subjectDirectoryData.disclaimer;
     renderSubjectDirectory();
@@ -765,7 +803,11 @@ pathwayGrid.addEventListener('click', (event) => {
 document.getElementById('uteSubjectSearch')?.addEventListener('input', renderSubjectDirectory);
 document.getElementById('uteSubjectGroupFilter')?.addEventListener('change', renderSubjectDirectory);
 document.getElementById('uteSubjectAvailabilityFilter')?.addEventListener('change', renderSubjectDirectory);
+document.getElementById('closeUteSubjectRoadmap')?.addEventListener('click', () => document.getElementById('uteSubjectRoadmapDialog')?.close());
+document.getElementById('closeUteSubjectRoadmapFooter')?.addEventListener('click', () => document.getElementById('uteSubjectRoadmapDialog')?.close());
 subjectDirectoryGrid?.addEventListener('click', async (event) => {
+  const roadmapButton = event.target.closest('[data-subject-roadmap]');
+  if (roadmapButton) { await openSubjectRoadmap(roadmapButton.dataset.subjectRoadmap, roadmapButton); return; }
   const button = event.target.closest('[data-subject-course]');
   if (button) await openCourse(button.dataset.subjectCourse);
 });
