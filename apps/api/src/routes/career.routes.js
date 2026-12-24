@@ -11,6 +11,7 @@ const { requireLearner } = require('../middleware/security');
 const { recordActivity } = require('../services/activity-log');
 const catalog = require('../../../../content/career-paths/catalog');
 const uteSubjectDirectory = require('../../../../content/career-paths/ute-subject-directory');
+const uteSubjectRoadmaps = require('../../../../content/career-paths/ute-subject-roadmaps');
 const softwareCatalog = require('../../../../content/career-paths/software-development');
 const { runCode } = require('../services/code-runner.service');
 const { runLearningAgent } = require('../services/learning-agent.service');
@@ -70,6 +71,12 @@ router.get('/catalog', async (req, res, next) => {
 
 router.get('/subjects', (req, res) => {
   res.json(uteSubjectDirectory.buildPublicDirectory(catalog));
+});
+
+router.get('/subjects/:subjectId/roadmap', (req, res) => {
+  const roadmap = uteSubjectRoadmaps.getSubjectRoadmap(req.params.subjectId, uteSubjectDirectory.GROUPS);
+  if (!roadmap) return res.status(404).json({ error: 'Không tìm thấy lộ trình học phần.' });
+  res.json(roadmap);
 });
 
 router.get('/groups/:groupId', async (req, res, next) => {
