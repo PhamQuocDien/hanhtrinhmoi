@@ -7,6 +7,7 @@ const path = require('node:path');
 
 const directory = require('../../../content/career-paths/ute-subject-directory');
 const careerCatalog = require('../../../content/career-paths/catalog');
+const subjectRoadmaps = require('../../../content/career-paths/ute-subject-roadmaps');
 const read = (file) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 
 test('UTE subject directory covers the collected curriculum areas without duplicate entries', () => {
@@ -41,15 +42,39 @@ test('directory links resolve only to real course IDs and approved internal prac
   }
 });
 
-test('public directory clearly distinguishes existing related courses, tools and planned subjects', () => {
+test('all 85 UTE subjects have a complete, subject-specific 4-phase / 12-session roadmap', () => {
+  const entries = directory.GROUPS.flatMap((group) => group.subjects);
+  const ids = entries.map((item) => item.id).sort();
+  assert.deepEqual(Object.keys(subjectRoadmaps.SPECS).sort(), ids, 'roadmap coverage must match the subject directory exactly');
+  for (const item of entries) {
+    const roadmap = subjectRoadmaps.getSubjectRoadmap(item.id, directory.GROUPS);
+    assert.equal(roadmap.subjectId, item.id);
+    assert.equal(roadmap.phaseCount, 4, item.id);
+    assert.equal(roadmap.sessionCount, 12, item.id);
+    assert.equal(roadmap.phases.length, 4, item.id);
+    for (const phase of roadmap.phases) {
+      assert.equal(phase.sessions.length, 3, item.id + ' / ' + phase.title);
+      assert.ok(phase.title && phase.practice && phase.deliverable, item.id);
+      for (const session of phase.sessions) assert.ok(session.title && session.focus, item.id);
+    }
+    assert.ok(roadmap.duration && roadmap.prerequisites && roadmap.capstone, item.id);
+    assert.equal(roadmap.outcomes.length, 3, item.id);
+    assert.equal(roadmap.assessment.length, 3, item.id);
+  }
+});
+
+test('public directory clearly distinguishes related courses, tools and independent roadmaps', () => {
   const result = directory.buildPublicDirectory(careerCatalog);
   const subjects = result.groups.flatMap((group) => group.subjects);
   assert.equal(result.summary.groupCount, 7);
   assert.equal(result.summary.subjectCount, subjects.length);
+  assert.equal(result.summary.roadmapCount, subjects.length);
+  assert.ok(subjects.every((item) => item.roadmapAvailable));
   assert.ok(subjects.some((item) => item.id === 'programming-techniques' && item.availability === 'related'));
   assert.ok(subjects.some((item) => item.id === 'computer-architecture' && item.availability === 'tool'));
   assert.ok(subjects.some((item) => item.id === 'cryptography' && item.availability === 'planned'));
   assert.match(result.disclaimer, /không phải đề cương chính thức/i);
+  assert.ok(subjects.every((item) => /Có lộ trình riêng/.test(item.availabilityLabel)));
   assert.ok(subjects.every((item) => item.requirementLabel && item.availabilityLabel));
 });
 
@@ -59,13 +84,21 @@ test('career API and page expose searchable and filterable UTE subject directory
   const js = read('apps/web/src/js/career.js');
   const css = read('apps/web/src/css/core-ui.css');
   assert.match(route, /router\.get\('\/subjects'/);
+  assert.match(route, /router\.get\('\/subjects\/:subjectId\/roadmap'/);
+  assert.match(route, /getSubjectRoadmap\(/);
   assert.match(html, /id="uteSubjectDirectory"/);
   assert.match(html, /id="uteSubjectSearch"/);
   assert.match(html, /id="uteSubjectGroupFilter"/);
   assert.match(html, /id="uteSubjectAvailabilityFilter"/);
   assert.match(html, /id="uteSubjectGrid"/);
+  assert.match(html, /id="uteSubjectRoadmapDialog"/);
+  assert.match(html, /id="uteSubjectRoadmapContent"/);
   assert.match(js, /apiRequest\('\/api\/career\/subjects'\)/);
   assert.match(js, /data-subject-course/);
+  assert.match(js, /data-subject-roadmap/);
+  assert.match(js, /api\/career\/subjects\/' \+ encodeURIComponent\(subjectId\) \+ '\/roadmap/);
   assert.match(css, /\.ute-subject-grid/);
+  assert.match(css, /\.ute-roadmap-dialog/);
+  assert.match(css, /\.ute-subject-roadmap-button/);
   assert.match(css, /@media\(max-width:760px\)/);
 });
