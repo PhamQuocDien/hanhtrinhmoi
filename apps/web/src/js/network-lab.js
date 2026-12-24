@@ -36,6 +36,18 @@ form.addEventListener('submit',(event)=>{event.preventDefault();const cmd=input.
 document.querySelectorAll('[data-device]').forEach((button)=>button.addEventListener('click',()=>setDevice(button.dataset.device)));
 document.getElementById('resetLab').addEventListener('click',()=>{devices=clone(initial);active='R1';output.textContent='';setDevice('R1');updatePrompt();write('Đã khởi tạo topology mẫu. Gõ help để bắt đầu.','success');});
 document.getElementById('clearTerminal').addEventListener('click',()=>{output.textContent='';});
-document.querySelectorAll('[data-mission]').forEach((button)=>button.addEventListener('click',()=>{const missions={interfaces:'enable\nconfigure terminal\ninterface g0/0\nno shutdown\nend\nshow ip interface brief',static:'enable\nconfigure terminal\nip route 192.168.30.0 255.255.255.0 10.0.12.2\nend\nshow ip route',troubleshoot:'show ip interface brief\nshow ip route\nping 10.0.12.2'};const lines=missions[button.dataset.mission].split('\n');write('Nhiệm vụ đã chọn. Hãy chạy từng lệnh theo thứ tự.','success');input.value=lines[0];input.focus();});});
+document.querySelectorAll('[data-mission]').forEach((button) => {
+  button.addEventListener('click', () => {
+    const missions = {
+      interfaces: 'enable\nconfigure terminal\ninterface g0/0\nno shutdown\nend\nshow ip interface brief',
+      static: 'enable\nconfigure terminal\nip route 192.168.30.0 255.255.255.0 10.0.12.2\nend\nshow ip route',
+      troubleshoot: 'show ip interface brief\nshow ip route\nping 10.0.12.2'
+    };
+    const lines = missions[button.dataset.mission].split('\n');
+    write('Nhiệm vụ đã chọn. Hãy chạy từng lệnh theo thứ tự.', 'success');
+    input.value = lines[0];
+    input.focus();
+  });
+});
 write('HTM Network Lab · Topology mẫu R1 — R2 — R3','success');write('Đây là bộ giả lập lệnh phục vụ học tập. Không kết nối router thật.');write('Gõ help để xem danh sách lệnh.');
 updatePrompt();
