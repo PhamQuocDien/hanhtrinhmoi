@@ -233,6 +233,15 @@ router.post(['/software-development/courses/:courseId/assessments', '/courses/:c
     if (scopeType === 'module' && !course.modules.some((item) => item.id === moduleId)) return res.status(400).json({ error: 'Chặng học không thuộc khóa học đã chọn.' });
     const enrollment = await CareerEnrollment.findOne({ user: req.session.user.id, courseId: course.id }).lean();
     if (!enrollment) return res.status(409).json({ error: 'Hãy thêm khóa học vào lộ trình trước khi tạo bài luyện tập.' });
+    if (scopeType === 'module') {
+      const selectedModule = course.modules.find((item) => item.id === moduleId);
+      const completed = new Set(enrollment.completedLessonIds || []);
+      const moduleLessons = selectedModule?.lessons || [];
+      const incomplete = moduleLessons.filter((item) => !completed.has(item.id));
+      if (incomplete.length) {
+        return res.status(409).json({ error: 'Hãy hoàn thành toàn bộ ' + moduleLessons.length + ' bài trong chương trước khi làm bài kiểm tra cuối chương. Còn ' + incomplete.length + ' bài chưa hoàn thành.' });
+      }
+    }
     if (scopeType === 'final') {
       const eligibility = getCourseFinalAssessmentEligibility(course, enrollment);
       if (!eligibility.allowed) {
