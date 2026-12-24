@@ -654,6 +654,7 @@ async function init() {
       document.getElementById('loginLink').hidden = true;
       document.getElementById('registerLink').hidden = true;
       document.getElementById('careerUserChip').hidden = false;
+      document.getElementById('logoutButton').hidden = false;
       document.getElementById('careerUserName').textContent = activeUser.fullName;
       document.getElementById('careerAvatar').textContent = (activeUser.fullName.trim()[0] || 'H').toLocaleUpperCase('vi-VN');
       if (activeUser.role === 'student' || activeUser.role === 'university_student') document.getElementById('assignmentsNav').hidden = false;

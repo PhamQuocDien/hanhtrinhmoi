@@ -3,13 +3,39 @@
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#102a43">
   <title>Lộ trình học tập — Hành Trình Mới V5</title>
-  <link rel="stylesheet" href="/src/css/main.css"><link rel="stylesheet" href="/src/css/learning.css">
-  <script type="module" src="/src/js/learning.js"></script>
+  <link rel="stylesheet" href="/src/css/main.css"><link rel="stylesheet" href="/src/css/learning.css?v=8.4.0"><link rel="stylesheet" href="/src/css/product-ui.css?v=8.4.0">
+  <script type="module" src="/src/js/learning.js?v=8.4.0"></script>
 </head>
 <body class="learning-page">
-<header class="learning-header"><a class="brand" href="/"><span class="brand-mark">H<span>.</span></span><span class="brand-name">hành trình <strong>mới</strong></span></a><nav><a href="/dashboard.html">Bảng điều khiển</a><a class="active" href="/learning.html">Lộ trình học</a></nav><div class="learning-header-actions"><span class="user-chip"><span class="user-avatar" id="userAvatar">H</span><span id="userName">Người học</span></span><button class="button button-primary button-small" id="logoutButton">Đăng xuất</button></div></header>
+<header class="app-header">
+  <a class="brand app-brand" href="/" aria-label="Hành Trình Mới"><span class="brand-mark">H<span>.</span></span><span class="brand-name">hành trình <strong>mới</strong></span></a>
+  <nav class="app-nav" aria-label="Điều hướng chính">
+    <a href="/dashboard.html">Tổng quan</a>
+    <a class="active" href="/learning.html">Phổ thông</a>
+    <a href="/career.html">Ngành CNTT</a>
+    <a href="/assignments.html">Bài tập</a>
+  </nav>
+  <div class="app-header-actions">
+    <span class="app-user-chip"><span class="user-avatar" id="userAvatar">H</span><span id="userName">Người học</span></span>
+    <button class="app-logout" id="logoutButton" type="button">Đăng xuất <span>↗</span></button>
+  </div>
+</header>
 <main class="learning-shell">
-  <section class="learning-hero"><div><div class="eyebrow">LỘ TRÌNH PHỔ THÔNG · V5</div><h1>Học chắc từng phần,<br><span>tiến bộ từng ngày.</span></h1><p>Chọn đúng lớp và bộ sách. Mỗi môn được chia thành chủ điểm, bài học, lý thuyết, bài giảng, luyện tập và các bài kiểm tra có điều kiện mở khóa.</p><div class="hero-pills"><span>✓ Lớp 1–12</span><span>✓ 3 chương trình sách</span><span>✓ Đề chọn ngẫu nhiên theo bài</span><span>✓ Theo dõi tiến độ</span></div></div><div class="learning-hero-art" aria-hidden="true"><div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="hero-book">📚</div><div class="float-bubble bubble-one">+1 điểm tiến bộ</div><div class="float-bubble bubble-two">🎯 Học đúng năng lực</div></div></section>
+  <section class="learning-hero learning-hero-human">
+    <div class="learning-intro-copy">
+      <div class="page-overline"><span></span> CHƯƠNG TRÌNH PHỔ THÔNG <b>/</b> LỚP 1–12</div>
+      <h1>Một lộ trình rõ ràng<br><span>cho từng năm học.</span></h1>
+      <p>Chọn khối lớp và bộ sách đang sử dụng. Mỗi môn được sắp xếp theo chủ điểm, bài học và các mốc đánh giá để bạn biết mình đang học gì và cần làm gì tiếp theo.</p>
+      <div class="learning-hero-facts"><span><strong>12</strong> khối lớp</span><span><strong>03</strong> bộ sách</span><span><strong>01</strong> tiến độ cá nhân</span></div>
+    </div>
+    <div class="learning-route-card">
+      <div class="learning-route-heading"><span>TRÌNH TỰ HỌC TẬP</span><small>01 / 03</small></div>
+      <div class="learning-route-step"><b>01</b><span><strong>Chọn lớp và bộ sách</strong><small>Đúng chương trình đang học tại trường</small></span></div>
+      <div class="learning-route-step"><b>02</b><span><strong>Học theo từng môn</strong><small>Lý thuyết, ví dụ và bài luyện tập</small></span></div>
+      <div class="learning-route-step"><b>03</b><span><strong>Đánh giá và tiến bộ</strong><small>Mở bài tiếp theo khi đạt yêu cầu</small></span></div>
+      <div class="learning-route-note"><span></span> Tiến độ được lưu theo tài khoản của bạn.</div>
+    </div>
+  </section>
   <div id="learningAlert" class="form-alert" role="alert"></div>
   <section class="selection-panel"><div class="section-kicker">CÁ NHÂN HÓA LỘ TRÌNH</div><div class="selection-row"><label>Lớp đang học<select id="gradeSelect"><option value="1">Lớp 1</option><option value="2">Lớp 2</option><option value="3">Lớp 3</option><option value="4">Lớp 4</option><option value="5">Lớp 5</option><optgroup label="Trung học cơ sở"><option value="6">Lớp 6</option><option value="7">Lớp 7</option><option value="8">Lớp 8</option><option value="9">Lớp 9</option></optgroup><optgroup label="Trung học phổ thông"><option value="10">Lớp 10</option><option value="11">Lớp 11</option><option value="12">Lớp 12</option></optgroup></select></label><label>Bộ sách giáo khoa<select id="programSelect"><option value="ctst">Chân trời sáng tạo</option><option value="kntt">Kết nối tri thức với cuộc sống</option><option value="canhdieu">Cánh Diều</option></select></label><div class="selection-tip"><span>💡</span><p>Chọn theo chương trình trường em đang sử dụng. Em có thể đổi bộ sách để xem một lộ trình khác.</p></div></div></section>
   <section class="ai-recommendation" id="recommendationCard"><div class="recommend-icon">✦</div><div class="recommend-copy"><div class="section-kicker">GỢI Ý THÔNG MINH</div><h2 id="recommendTitle">Đang tìm bước học phù hợp...</h2><p id="recommendMessage">Hệ thống sẽ dùng tiến độ và kết quả gần đây để gợi ý phần nên học tiếp.</p></div><a class="text-link" id="recommendAction" href="#subjectCatalog">Xem môn học ↓</a></section>
