@@ -10,7 +10,9 @@ const css = read('apps/web/src/css/dashboard.css');
 const js = read('apps/web/src/js/dashboard.js');
 
 test('dashboard uses the redesigned responsive learning workspace', () => {
-  assert.match(html, /dashboard-topbar/);
+  assert.match(html, /class="app-header"/);
+  assert.match(html, /class="app-nav"/);
+  assert.match(html, /product-ui\.css\?v=8\.4\.0/);
   assert.match(html, /dashboard-hero/);
   assert.match(html, /dashboard-stats/);
   assert.match(html, /dashboard-learning-card/);
