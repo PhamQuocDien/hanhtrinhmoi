@@ -14,6 +14,8 @@ const softwareCatalog = require('../../../../content/career-paths/software-devel
 const { runCode } = require('../services/code-runner.service');
 const { runLearningAgent } = require('../services/learning-agent.service');
 const { queueN8nEvent } = require('../services/n8n-events.service');
+const { buildCareerRecommendations } = require('../services/learning-recommendation.service');
+const { getSubscriptionForUser, planById, consumeAiRequest } = require('../services/subscription.service');
 const { rateLimit } = require('express-rate-limit');
 const router = express.Router();
 
@@ -73,6 +75,19 @@ router.get('/groups/:groupId', async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
+router.get('/recommendations', requireLearner, async (req, res, next) => {
+  try {
+    const userId = req.session.user.id;
+    const [enrollments, assessments] = await Promise.all([
+      CareerEnrollment.find({ user: userId }).sort({ lastActivityAt: -1 }).lean(),
+      CareerAssessmentSession.find({ user: userId, status: { $in: ['submitted', 'needs_review'] } })
+        .sort({ createdAt: -1 }).limit(80).select('courseId moduleId lessonId scopeType status score autoGradedScore passed createdAt submittedAt').lean()
+    ]);
+    const result = buildCareerRecommendations({ courses: catalog.getAllCourses(), enrollments, assessments });
+    res.json({ ...result, generatedAt: new Date().toISOString() });
+  } catch (error) { next(error); }
+});
+
 const careerTutorLimiter = rateLimit({ windowMs: 60 * 1000, limit: 10, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Bạn đã hỏi trợ giảng quá nhiều lần. Hãy thử lại sau.' } });
 router.post('/tutor', careerTutorLimiter, requireLearner, async (req, res, next) => {
   try {
@@ -91,6 +106,20 @@ router.post('/tutor', careerTutorLimiter, requireLearner, async (req, res, next)
       return res.status(423).json({ error: 'Hãy hoàn thành bài học trước để mở trợ giảng cho phần này.' });
     }
     const lesson = course.lessons[lessonIndex];
+    const [allEnrollments, learnerAssessments] = await Promise.all([
+      CareerEnrollment.find({ user: req.session.user.id }).sort({ lastActivityAt: -1 }).lean(),
+      CareerAssessmentSession.find({ user: req.session.user.id, status: { $in: ['submitted', 'needs_review'] } })
+        .sort({ createdAt: -1 }).limit(30)
+        .select('courseId moduleId lessonId scopeType score autoGradedScore passed createdAt submittedAt').lean()
+    ]);
+    const learnerPlan = buildCareerRecommendations({ courses: catalog.getAllCourses(), enrollments: allEnrollments, assessments: learnerAssessments });
+    const aiUsage = await consumeAiRequest(req.session.user.id);
+    if (!aiUsage.allowed) {
+      return res.status(429).json({
+        error: 'Bạn đã dùng hết ' + aiUsage.limit + ' lượt HTM Brain trong ngày của gói hiện tại. Có thể tiếp tục học và luyện tập bình thường.',
+        usage: aiUsage
+      });
+    }
     const recent = await CareerAssessmentSession.find({
       user: req.session.user.id,
       courseId: course.id,
@@ -116,7 +145,15 @@ router.post('/tutor', careerTutorLimiter, requireLearner, async (req, res, next)
       message,
       lesson: lessonContext,
       grade: null,
-      progressSummary: course.title + ': đã hoàn thành ' + completed.size + '/' + course.lessons.length + ' bài. ' + recentSummary,
+      progressSummary: course.title + ': đã hoàn thành ' + completed.size + '/' + course.lessons.length + ' bài. ' + recentSummary +
+        ' Tổng quan cá nhân: ' + learnerPlan.summary.completedLessons + '/' + learnerPlan.summary.totalLessons + ' bài trên ' + learnerPlan.summary.enrolledCourses +
+        ' khóa; điểm gần đây trung bình: ' + (learnerPlan.summary.recentAverage ?? 'chưa đủ dữ liệu') + '. Gợi ý tiếp theo: ' +
+        learnerPlan.recommendations.slice(0, 3).map((item) => item.title + ' — ' + item.lessonTitle).join('; '),
+      learnerSignal: {
+        ready: true,
+        learningMode: 'personalized-progress-insight',
+        message: learnerPlan.recommendations.slice(0, 3).map((item) => item.title + ': ' + item.reason).join(' | ') || learnerPlan.confidenceNote
+      },
       knowledgeContext: {
         scope: 'career',
         subjectCode: 'ict',
@@ -196,6 +233,15 @@ router.post(['/software-development/courses/:courseId/assessments', '/courses/:c
     if (scopeType === 'module' && !course.modules.some((item) => item.id === moduleId)) return res.status(400).json({ error: 'Chặng học không thuộc khóa học đã chọn.' });
     const enrollment = await CareerEnrollment.findOne({ user: req.session.user.id, courseId: course.id }).lean();
     if (!enrollment) return res.status(409).json({ error: 'Hãy thêm khóa học vào lộ trình trước khi tạo bài luyện tập.' });
+    if (scopeType === 'module') {
+      const selectedModule = course.modules.find((item) => item.id === moduleId);
+      const completed = new Set(enrollment.completedLessonIds || []);
+      const moduleLessons = selectedModule?.lessons || [];
+      const incomplete = moduleLessons.filter((item) => !completed.has(item.id));
+      if (incomplete.length) {
+        return res.status(409).json({ error: 'Hãy hoàn thành toàn bộ ' + moduleLessons.length + ' bài trong chương trước khi làm bài kiểm tra cuối chương. Còn ' + incomplete.length + ' bài chưa hoàn thành.' });
+      }
+    }
     if (scopeType === 'final') {
       const eligibility = getCourseFinalAssessmentEligibility(course, enrollment);
       if (!eligibility.allowed) {
@@ -315,7 +361,15 @@ router.post(['/software-development/courses/:courseId/enroll', '/courses/:course
     const targetCourse = catalog.getCourse(req.params.courseId);
     if (!targetCourse) return res.status(404).json({ error: 'Không tìm thấy khóa học.' });
     let enrollment = await CareerEnrollment.findOne({ user: req.session.user.id, courseId: targetCourse.id });
-    if (!enrollment) enrollment = await CareerEnrollment.create({ user: req.session.user.id, courseId: targetCourse.id, completedLessonIds: [], status: 'in_progress' });
+    if (!enrollment) {
+      const subscription = await getSubscriptionForUser(req.session.user.id);
+      const plan = planById(subscription.plan);
+      const activeCount = await CareerEnrollment.countDocuments({ user: req.session.user.id, status: 'in_progress' });
+      if (activeCount >= plan.entitlements.maxActiveCourses) {
+        return res.status(403).json({ error: 'Gói ' + plan.name + ' giới hạn ' + plan.entitlements.maxActiveCourses + ' khóa đang học. Hãy hoàn thành một khóa hoặc nâng cấp gói.' });
+      }
+      enrollment = await CareerEnrollment.create({ user: req.session.user.id, courseId: targetCourse.id, completedLessonIds: [], status: 'in_progress' });
+    }
     await recordActivity(req, { action: 'career.course.enroll', targetType: 'career-course', targetId: targetCourse.id, targetName: targetCourse.title, description: 'Đăng ký lộ trình ngành Phát triển phần mềm.' });
     res.status(201).json({ message: 'Đã thêm khóa học vào lộ trình của bạn.', courseId: targetCourse.id, progress: publicEnrollment(enrollment.toObject(), targetCourse) });
   } catch (error) { next(error); }

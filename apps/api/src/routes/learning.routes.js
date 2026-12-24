@@ -17,6 +17,7 @@ const questionBank = require('../../../../content/question-banks');
 const { selectQuestionPaper, filterQuestionPool } = require('../services/assessment-generator');
 const { aiConfigured, gradeWrittenAnswer, recommendNextStep, createPersonalizedStudyPlan, normalizeText } = require('../services/learning-ai.service');
 const { runLearningAgent } = require('../services/learning-agent.service');
+const { consumeAiRequest } = require('../services/subscription.service');
 const { queueN8nEvent } = require('../services/n8n-events.service');
 const { buildLearnerFeatures, trainOnOutcome, predictOutcome } = require('../services/learning-ml.service');
 const learningPolicy = require('../services/learning-policy');
@@ -553,6 +554,13 @@ router.post('/tutor', AI_LIMIT, async (req, res, next) => {
     if (!found) return res.status(404).json({ error: 'Không tìm thấy bài học.' });
     const progress = await loadProgress(req.session.user.id, found.course.id);
     if (!isLessonUnlocked(found.course, found.lesson, progress)) return res.status(423).json({ error: 'Hãy mở khóa bài học trước khi hỏi trợ giảng.' });
+    const aiUsage = await consumeAiRequest(req.session.user.id);
+    if (!aiUsage.allowed) {
+      return res.status(429).json({
+        error: 'Bạn đã dùng hết ' + aiUsage.limit + ' lượt HTM Brain trong ngày của gói hiện tại. Có thể tiếp tục học và làm bài kiểm tra bình thường.',
+        usage: aiUsage
+      });
+    }
     const recent = await AssessmentAttempt.find({ user: req.session.user.id, courseId: found.course.id, lessonId: found.lesson.id }).sort({ createdAt: -1 }).limit(3).select('score type passed createdAt').lean();
     const summary = recent.length ? `Điểm gần đây: ${recent.map((item) => `${item.type} ${item.score}/100`).join(', ')}` : 'Chưa có điểm kiểm tra của bài này.';
     const mlFeatures = buildLearnerFeatures({

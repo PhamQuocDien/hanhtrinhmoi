@@ -184,8 +184,10 @@ function buildGroundedFallback({ context, message, knowledgeResults, toolResults
     ? 'Một phần học liệu là nội dung khung của dự án và vẫn cần giảng viên rà soát.'
     : 'Các đoạn ưu tiên đến từ nội dung quản trị viên đã công bố.';
   const strategy = toolResults.find((item) => item.tool === 'get_study_strategy')?.result?.strategy;
+  const learningSignal = toolResults.find((item) => item.tool === 'get_learning_signal')?.result;
+  const progressAdvice = learningSignal?.message ? '\n\nTín hiệu học tập cá nhân: ' + clean(learningSignal.message, 500) : '';
   return {
-    answer: 'Mình đã tra cứu kho tri thức nội bộ và tìm được nội dung gần nhất với câu hỏi của em:\n\n' + excerpts.join('\n\n') + '\n\nCách tiếp tục: ' + (strategy || 'Đọc đoạn cốt lõi, tự làm một ví dụ rồi kiểm tra lại.'),
+    answer: 'Mình đã tra cứu kho tri thức nội bộ và tìm được nội dung gần nhất với câu hỏi của em:\n\n' + excerpts.join('\n\n') + '\n\nCách tiếp tục: ' + (strategy || 'Đọc đoạn cốt lõi, tự làm một ví dụ rồi kiểm tra lại.') + progressAdvice,
     followUp: 'Em thử áp dụng phần trên vào một ví dụ của mình nhé. Bước nào chưa rõ thì gửi lại đúng bước đó.',
     confidenceNote: sourceStatus,
     mode: 'knowledge-rag',

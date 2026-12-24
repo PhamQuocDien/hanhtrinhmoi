@@ -250,3 +250,59 @@
 .career-ai-sources ul{padding-left:18px;margin:6px 0 0;display:grid;gap:4px}
 .career-ai-sources li{font-size:11px;line-height:1.65}
 @media(max-width:620px){.career-ai-tutor{padding:14px}.career-ai-tutor-actions{align-items:stretch;flex-direction:column}.career-ai-tutor-actions .button{width:100%}}
+
+/* V8.3.0 · learning recommendations, plans, certificates and subject-specific workspaces */
+.career-recommendations,.career-subscription,.career-certificates{margin:18px 0 26px;padding:26px;background:#fff;border:1px solid #e1e9ef;border-radius:18px;box-shadow:0 12px 35px rgba(16,42,67,.045)}
+.career-overview-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;margin-bottom:18px}
+.career-overview-heading h2{margin:6px 0;font-size:clamp(21px,2.6vw,29px);letter-spacing:-.04em;color:#173d58}
+.career-overview-heading p{margin:5px 0;color:#6e8293;font-size:12px;line-height:1.7}
+.career-overview-heading>a{font-size:11px;font-weight:800;color:#2c6a8e;white-space:nowrap}
+.career-panel-note{display:block;margin-top:12px;color:#8294a3;font-size:10px;line-height:1.7}
+.recommendation-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:11px}
+.recommendation-card{padding:15px;border:1px solid #e4ebf0;border-radius:12px;background:#fbfdfe}
+.recommendation-card>span,.certificate-issued>span,.certificate-pending>span,.certificate-library-card>span{font-size:9px;letter-spacing:.1em;font-weight:900;color:#b57745}
+.recommendation-card h3{margin:7px 0;font-size:15px;color:#1a405b}
+.recommendation-card p{min-height:58px;margin:0 0 12px;font-size:11px;line-height:1.7;color:#728697}
+.recommendation-card button,.subscription-card button,.certificate-pending button{border:0;border-radius:8px;padding:9px 11px;background:#173e59;color:#fff;font-size:10px;font-weight:850;cursor:pointer}
+.recommendation-card button:hover,.subscription-card button:hover,.certificate-pending button:hover{background:#245c7e}
+.subscription-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.subscription-card{padding:17px;border:1px solid #e1e9ef;border-radius:13px;background:#fbfdfe;display:flex;flex-direction:column;align-items:flex-start;gap:10px}
+.subscription-card.subscription-pro{border-color:#d9c6a7;background:#fffdf9}
+.subscription-card-top{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.subscription-card-top>span{font-size:16px;font-weight:900;color:#214760}
+.subscription-card-top>strong{font-size:12px;color:#a86936}
+.subscription-card>p{min-height:39px;margin:0;color:#708596;font-size:11px;line-height:1.6}
+.subscription-card ul{padding-left:17px;margin:0;display:grid;gap:7px;flex:1}
+.subscription-card li{font-size:10px;line-height:1.5;color:#60788b}
+.subscription-card>small{font-size:9px;color:#90a1ad}
+.subscription-card button{width:100%;margin-top:4px}
+.plan-current{display:block;width:100%;text-align:center;padding:9px 10px;border:1px solid #dce7ee;border-radius:8px;color:#547185;background:#f3f7fa;font-size:10px;font-weight:850}
+.certificate-library-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.certificate-library-card{padding:15px;border:1px solid #e1e9ef;border-radius:12px;background:#fbfdfe;display:grid;gap:7px}
+.certificate-library-card h3{margin:0;font-size:14px;color:#1c425d}
+.certificate-library-card>strong{font:11px ui-monospace,monospace;color:#a36b39}
+.certificate-library-card small{font-size:10px;color:#7b8d9b}
+.certificate-library-card a{font-size:10px;font-weight:850;color:#2c718e}
+.course-certificate-panel{margin:0 clamp(16px,3vw,48px) 24px;padding:18px;border:1px solid #e0e9ef;border-radius:13px;background:#f7fafc}
+.certificate-issued,.certificate-pending{display:grid;gap:7px}
+.certificate-issued h3,.certificate-pending h3{margin:0;color:#20475f}
+.certificate-issued>strong{font:12px ui-monospace,monospace;color:#a36a38}
+.certificate-issued small,.certificate-pending small{font-size:10px;color:#718798}
+.certificate-issued a{font-size:11px;font-weight:850;color:#286b8f}
+.certificate-pending p{margin:0;font-size:12px;line-height:1.65;color:#6b8294}
+.certificate-pending button{width:max-content;margin-top:6px}
+.course-special-tools{padding:0 clamp(16px,3vw,48px) 18px}
+.course-tools-heading{font-size:9px;font-weight:900;letter-spacing:.11em;color:#b47748;margin-bottom:9px}
+.course-tools-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.course-tools-grid>a{display:grid;gap:6px;padding:13px;border:1px solid #dce7ee;border-radius:11px;background:#f5f9fc;text-decoration:none}
+.course-tools-grid strong{font-size:13px;color:#1e4e6d}
+.course-tools-grid span{font-size:10px;line-height:1.6;color:#738899}
+.course-tools-grid b{font-size:10px;color:#b06f3a}
+@media(max-width:850px){.recommendation-grid,.subscription-grid,.certificate-library-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.career-recommendations,.career-subscription,.career-certificates{padding:16px}.career-overview-heading{flex-direction:column}.recommendation-grid,.subscription-grid,.certificate-library-grid,.course-tools-grid{grid-template-columns:1fr}.recommendation-card p,.subscription-card>p{min-height:0}.course-certificate-panel{margin:0 12px 16px}}
+
+.module-assessment-action{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;background:#f7fafc;border-top:1px solid #e8eef3}
+.module-assessment-action span{font-size:10px;line-height:1.5;color:#7a8d9b}
+.module-assessment-action button{white-space:nowrap;font-size:10px;padding:8px 11px}
+.module-assessment-action button:disabled{opacity:.5;cursor:not-allowed}
+@media(max-width:520px){.module-assessment-action{align-items:flex-start;flex-direction:column}.module-assessment-action button{width:100%}}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101d2b">
+<title>Linux & Assembly Workspace — Hành Trình Mới</title>
+<link rel="stylesheet" href="/src/css/linux-workspace.css">
+<script type="module" src="/src/js/linux-workspace.js"></script>
+</head>
+<body class="workspace-page">
+<header class="workspace-header"><a href="/career.html">← Hành Trình Mới</a><nav><a href="/network-lab.html">Network Lab</a><a href="/career.html">Ngành CNTT</a></nav></header>
+<main class="workspace-shell">
+<section class="workspace-hero"><div><span>KTMT & HỢP NGỮ · LINUX-STYLE WORKSPACE</span><h1>Write. Assemble. Run.</h1><p>Trình viết Assembly NASM và C++ kèm terminal lệnh Linux cơ bản dành cho thực hành Kiến trúc máy tính và Hợp ngữ.</p><div class="workspace-notice"><strong>Phân biệt môi trường:</strong> Terminal Linux và hệ thống tệp là mô phỏng trong trình duyệt. Mã nguồn được gửi đến code runner sandbox riêng khi bấm Run; đây không phải máy ảo Linux đầy đủ và không truy cập hệ thống tệp trên máy của bạn.</div></div><div class="workspace-stat"><b>NASM</b><small>Assembly x86 · nếu Judge0 hỗ trợ</small><b>C++</b><small>Chạy qua Judge0</small></div></section>
+<section class="workspace-grid">
+<article class="editor-panel">
+<div class="editor-top"><div><span>CODE EDITOR</span><strong id="editorLanguageLabel">Assembly NASM</strong></div><label for="codeLanguage">Ngôn ngữ<select id="codeLanguage"><option value="assembly">Assembly NASM</option><option value="cpp">C++</option></select></label></div>
+<textarea id="codeEditor" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Trình soạn thảo mã nguồn"></textarea>
+<div class="editor-actions"><button id="runCode" type="button">▶ Run code</button><button id="resetCode" type="button" class="secondary">Khôi phục mẫu</button><span id="runStatus">Chưa thực thi</span></div>
+<div class="stdin-wrap"><label for="programInput">STDIN · dữ liệu đầu vào</label><textarea id="programInput" rows="2" placeholder="Nhập dữ liệu đầu vào nếu chương trình cần"></textarea></div>
+<div class="run-output"><div><strong>Kết quả thực thi</strong><span id="executionMeta">Sandbox chưa chạy</span></div><pre id="executionOutput">Kết quả stdout / stderr sẽ hiển thị ở đây.</pre></div>
+</article>
+<aside class="shell-panel">
+<div class="shell-top"><span>VIRTUAL LINUX SHELL</span><b>htm@learner:~$</b></div>
+<div id="shellOutput" class="shell-output" role="log" aria-live="polite"></div>
+<form id="shellForm" class="shell-input"><label for="shellCommand"> $ </label><input id="shellCommand" autocomplete="off" spellcheck="false" placeholder="help, pwd, ls, cat..."><button type="submit">Run</button></form>
+<p class="shell-note">Các lệnh thao tác trên hệ thống tệp ảo trong phiên hiện tại. Không hỗ trợ sudo, network, process hay lệnh shell tùy ý.</p>
+</aside>
+</section>
+<section class="workspace-guides"><article><b>Assembly starter</b><p>Chương trình NASM mẫu dùng Linux system call 32-bit để ghi chuỗi ra stdout và kết thúc tiến trình. Runner chỉ hoạt động khi runtime NASM được nhà cung cấp hỗ trợ.</p></article><article><b>Linux commands</b><p>Thử <code>pwd</code>, <code>ls</code>, <code>mkdir lab</code>, <code>touch lab/main.asm</code>, <code>echo "hello" &gt; lab/readme.txt</code> và <code>cat lab/readme.txt</code>.</p></article><article><b>Quy trình thực hành</b><p>Đọc lệnh, xác định thanh ghi và syscall, dự đoán output, chạy chương trình, sau đó đối chiếu stdout, stderr, exit code và giới hạn của sandbox.</p></article></section>
+<footer>Hành Trình Mới · Linux Workspace V8.3 · Terminal ảo + code runner sandbox.</footer>
+</main>
+</body></html>

@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#102a43">
+<title>Network Lab · Cisco-style Simulator — Hành Trình Mới</title>
+<link rel="stylesheet" href="/src/css/network-lab.css">
+<script type="module" src="/src/js/network-lab.js"></script>
+</head>
+<body class="lab-page">
+<header class="lab-header"><a class="lab-brand" href="/career.html">← Hành Trình Mới</a><nav><a href="/career.html">Ngành CNTT</a><a href="/linux-workspace.html">Linux Workspace</a></nav></header>
+<main class="lab-shell">
+<section class="lab-hero">
+<div><span class="lab-kicker">CÔNG CỤ THỰC HÀNH · MẠNG MÁY TÍNH</span><h1>Network Lab<span>.</span></h1><p>Phòng thực hành lệnh Cisco-style để học cấu hình Router, IPv4, Static Route và kiểm tra kết nối qua một topology mẫu ba router.</p><div class="lab-notice"><strong>Giới hạn mô phỏng:</strong> Đây là bộ giả lập lệnh phục vụ học tập, không phải Cisco IOS, Packet Tracer hay thiết bị mạng thật. Một số lệnh và thuật toán định tuyến chỉ được mô phỏng ở mức cơ bản.</div></div>
+<div class="lab-metrics"><div><strong>3</strong><span>Router</span></div><div><strong>3</strong><span>LAN mẫu</span></div><div><strong>CLI</strong><span>Lệnh IOS-style</span></div></div>
+</section>
+<section class="lab-layout">
+<aside class="lab-side">
+<div class="panel-heading"><div><span>TOPOLOGY</span><h2>Mạng thực hành</h2></div><button id="resetLab" class="quiet-button" type="button">Đặt lại</button></div>
+<div class="topology" aria-label="Sơ đồ kết nối ba router">
+<div class="topology-router"><b>R1</b><span>LAN 192.168.10.0/24</span><small>G0/0 · 192.168.10.1</small></div>
+<div class="topology-link"><i></i><span>10.0.12.0/30</span><i></i></div>
+<div class="topology-router"><b>R2</b><span>LAN 192.168.20.0/24</span><small>G0/0 · 192.168.20.1</small></div>
+<div class="topology-link"><i></i><span>10.0.23.0/30</span><i></i></div>
+<div class="topology-router"><b>R3</b><span>LAN 192.168.30.0/24</span><small>G0/0 · 192.168.30.1</small></div>
+</div>
+<div class="device-switch"><span>Chọn thiết bị</span><div><button type="button" data-device="R1" class="selected">R1</button><button type="button" data-device="R2">R2</button><button type="button" data-device="R3">R3</button></div></div>
+<div class="command-cheatsheet"><strong>Lệnh gợi ý</strong><code>enable</code><code>configure terminal</code><code>show ip interface brief</code><code>interface g0/0</code><code>ip address 192.168.10.1 255.255.255.0</code><code>no shutdown</code><code>show ip route</code><code>ping 10.0.12.2</code></div>
+</aside>
+<section class="lab-terminal-panel">
+<div class="terminal-top"><div><i></i><i></i><i></i><strong id="activeDeviceLabel">R1 · Router</strong></div><span>HTM IOS-style CLI</span></div>
+<div id="terminalOutput" class="terminal-output" role="log" aria-live="polite"></div>
+<form id="terminalForm" class="terminal-input-row">
+<label id="terminalPrompt" for="terminalInput">R1&gt;</label><input id="terminalInput" autocomplete="off" spellcheck="false" placeholder="Nhập lệnh, ví dụ: show ip interface brief"><button type="submit">Enter</button>
+</form>
+<div class="terminal-footer"><span>Gõ <code>help</code> để xem danh sách lệnh hỗ trợ.</span><button id="clearTerminal" type="button" class="quiet-button">Xóa màn hình</button></div>
+</section>
+</section>
+<section class="lab-challenges"><div class="panel-heading"><div><span>LAB MISSIONS</span><h2>Bài thực hành đề xuất</h2></div></div><div class="challenge-grid">
+<article><b>01 · Interface configuration</b><h3>Kích hoạt các cổng mạng</h3><p>Vào cấu hình từng router, đặt IP cho interface và dùng <code>no shutdown</code> để đưa cổng lên.</p><button type="button" data-mission="interfaces">Chọn bài</button></article>
+<article><b>02 · Static Routing</b><h3>Khai báo tuyến tĩnh</h3><p>Dùng <code>ip route</code> để thêm đường đi đến các mạng LAN ở router khác.</p><button type="button" data-mission="static">Chọn bài</button></article>
+<article><b>03 · Troubleshooting</b><h3>Kiểm tra kết nối</h3><p>Dùng <code>show ip interface brief</code>, <code>show ip route</code> và <code>ping</code> để tìm lỗi cấu hình.</p><button type="button" data-mission="troubleshoot">Chọn bài</button></article>
+</div></section>
+<footer class="lab-footer">Hành Trình Mới · Network Lab V8.3 · Môi trường mô phỏng dành cho học tập.</footer>
+</main>
+</body></html>

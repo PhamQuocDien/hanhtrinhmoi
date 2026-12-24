@@ -388,19 +388,127 @@ function buildUniversityTheory({ courseTitle = '', moduleTitle = '', groupId = '
   if (!concept && groupFallback[groupId]) { concept = IT_CONCEPTS.find((item) => item.name === groupFallback[groupId]); matchContext = 'career-group-default'; }
   if (!concept && courseContext) { concept = findConcept(courseContext); if (concept) matchContext = 'course-title'; }
   if (!concept) { concept = IT_CONCEPTS[IT_CONCEPTS.length - 1]; matchContext = 'general-engineering'; }
+
   const material = String(lesson.material || '').trim();
-  const objective = String(lesson.objective || `Hiểu và vận dụng ${title}.`).trim();
+  const objective = String(lesson.objective || ('Hiểu và vận dụng ' + title + '.')).trim();
   const example = String(lesson.example || '').trim() || concept.example;
-  const practice = String(lesson.practice || '').trim() || `Thực hiện một nhiệm vụ nhỏ liên quan đến “${title}”, ghi lại đầu vào, các bước làm và kết quả kiểm chứng.`;
-  const deliverable = String(lesson.deliverable || '').trim() || `Minh chứng hoàn thành bài “${title}”.`;
-  const sections = [
-    { id: 'concept', heading: '1. Mô hình tư duy', body: `${concept.theory}\n\n**Trọng tâm của bài:** ${material || objective}` },
-    { id: 'terms', heading: '2. Khái niệm và quy tắc', items: [objective, `Khi áp dụng “${concept.name}”, hãy ghi rõ giả định, dữ liệu đầu vào, kết quả mong đợi và điều kiện hợp lệ.`, 'Phân biệt điều mà quy tắc đảm bảo với điều cần kiểm tra bằng thực nghiệm hoặc test.'] },
-    { id: 'example', heading: '3. Ví dụ minh họa', body: `${example}\n\n**Phân tích:** nêu đầu vào và điều kiện ban đầu, chỉ rõ nguyên tắc đang dùng, rồi kiểm tra đầu ra thay vì chỉ nhìn kết quả cuối.` },
-    { id: 'procedure', heading: '4. Thực hành theo từng bước', items: [`Đọc yêu cầu và viết tiêu chí nghiệm thu cho “${title}”.`, `Thực hiện nhiệm vụ: ${practice}`, 'Chạy thử ít nhất một ca bình thường, một ca biên và một ca dữ liệu không hợp lệ phù hợp với nội dung.', 'Ghi lỗi, nguyên nhân, thay đổi đã thực hiện và kết quả sau khi kiểm thử.'] },
-    { id: 'deliverable', heading: '5. Sản phẩm cần bàn giao', body: `${deliverable}\n\nKèm README ngắn mô tả cách chạy, ví dụ đầu vào/đầu ra, giới hạn đã biết và cách xác minh kết quả.` },
-    { id: 'pitfalls', heading: '6. Lỗi tư duy thường gặp', items: ['Chỉ làm theo ví dụ mẫu mà không kiểm tra điều kiện khác.', 'Cho rằng chạy được một lần đồng nghĩa đã đúng với mọi đầu vào.', 'Bỏ qua giới hạn, dữ liệu không hợp lệ, bảo mật hoặc khả năng tái lập khi các yếu tố đó có liên quan.', 'Không ghi căn cứ cho quyết định kỹ thuật hoặc tiêu chí đánh giá sản phẩm.'] }
+  const practice = String(lesson.practice || '').trim() || ('Thực hiện một nhiệm vụ nhỏ liên quan đến "' + title + '", ghi lại đầu vào, các bước làm và kết quả kiểm chứng.');
+  const deliverable = String(lesson.deliverable || '').trim() || ('Minh chứng hoàn thành bài "' + title + '".');
+  const codeExercise = lesson.codeExercise && lesson.codeExercise.enabled ? lesson.codeExercise : null;
+  const sentences = (material || concept.theory).split(/(?<=[.!?])\s+/).map((item) => item.trim()).filter(Boolean);
+  const keyTerms = [
+    { term: concept.name, definition: concept.theory },
+    { term: 'Mục tiêu học tập', definition: objective },
+    { term: 'Điều kiện đầu vào', definition: 'Dữ liệu, giả định, trạng thái hệ thống hoặc tài nguyên cần có trước khi thực hiện.' },
+    { term: 'Đầu ra / minh chứng', definition: deliverable },
+    { term: 'Kiểm chứng', definition: 'So sánh kết quả thực tế với kết quả mong đợi qua ví dụ, test case, phép đo hoặc quan sát có thể lặp lại.' }
   ];
-  return { version: 'V8.0.0', pedagogyVersion: 'V8.0.3', title: `Lý thuyết chuyên đề: ${title}`, matchContext, moduleTitle, status: 'draft-teacher-review-required', conceptName: concept.name, summary: material || concept.theory, sections, sourceNote: 'Nội dung giải thích được biên soạn mới dựa trên mục tiêu/miêu tả bài học trong dự án. Chưa thay thế giáo trình hoặc đề cương của cơ sở đào tạo; giảng viên cần rà soát trước khi phát hành.' };
+  const principles = [
+    'Bắt đầu bằng yêu cầu và phạm vi: xác định bài toán, người dùng hoặc thành phần hệ thống đang được xử lý.',
+    'Làm rõ đầu vào, đầu ra, ràng buộc và các điều kiện biên trước khi chọn kỹ thuật.',
+    'Chọn cấu trúc dữ liệu, thuật toán, giao thức hoặc công cụ phù hợp với quy mô và mục tiêu; nêu lý do chọn.',
+    'Phân tách giải pháp thành các bước nhỏ có thể quan sát, kiểm thử và sửa độc lập.',
+    'Đánh giá cả tính đúng, hiệu năng, độ tin cậy, bảo mật và khả năng bảo trì ở mức phù hợp với nội dung.',
+    'Không suy luận rằng một lần chạy thành công đã chứng minh hệ thống đúng với mọi tình huống.'
+  ];
+  const guidedSteps = [
+    'Đọc mục tiêu và ghi lại điều kiện hoàn thành bằng một câu có thể kiểm tra.',
+    'Liệt kê dữ kiện, giả định, thuật ngữ và công cụ cần dùng.',
+    'Phân tích ví dụ minh họa; tự giải thích từng bước và lý do chọn bước đó.',
+    'Thực hiện nhiệm vụ: ' + practice,
+    'Kiểm tra tối thiểu một trường hợp thông thường, một trường hợp biên và một đầu vào không hợp lệ nếu phù hợp.',
+    'Ghi nhận kết quả, lỗi gặp phải, nguyên nhân, cách sửa và giới hạn còn lại.'
+  ];
+  const codeSection = codeExercise
+    ? {
+        id: 'code-lab',
+        heading: '8. Thực hành lập trình có hướng dẫn',
+        body: String(codeExercise.instructions || practice) + '\n\nNgôn ngữ được cung cấp: ' + (codeExercise.languages || []).join(', ') + '.',
+        items: [
+          'Đọc yêu cầu và xác định input, output, kiểu dữ liệu và ràng buộc.',
+          'Viết phiên bản đơn giản nhất trước; không thêm tính năng ngoài đề.',
+          'Chạy với sample input, tự tạo thêm ca kiểm thử và so sánh output.',
+          'Đọc lỗi biên dịch/runtime, xác định dòng lỗi và sửa từng nguyên nhân.',
+          String(codeExercise.note || 'Chỉ dùng dữ liệu mẫu; không nhập secret hoặc dữ liệu cá nhân.')
+        ]
+      }
+    : {
+        id: 'applied-lab',
+        heading: '8. Phòng thực hành / mô phỏng',
+        body: 'Bài học không bắt buộc trình biên dịch. Có thể thực hành bằng sơ đồ, bảng dữ liệu, trace từng bước, packet flow hoặc mô hình hệ thống tùy nội dung.',
+        items: ['Chuẩn bị dữ liệu hoặc topology mẫu.', 'Thực hiện từng bước và ghi lại trạng thái sau mỗi bước.', 'Đối chiếu đầu ra với quy tắc lý thuyết và giải thích sự khác biệt.']
+      };
+  const workedSteps = [
+    'Xác định vấn đề: ' + title + '.',
+    'Dữ kiện và điều kiện: ' + (material || objective),
+    'Áp dụng nguyên tắc: ' + concept.theory,
+    'Thực hiện ví dụ: ' + example,
+    'Kiểm tra: nêu output mong đợi, đối chiếu output thực tế và giải thích vì sao kết quả hợp lệ.'
+  ];
+  const sections = [
+    { id: 'concept', heading: '1. Nền tảng và mô hình tư duy', body: concept.theory + '\n\n**Liên hệ với bài học:** ' + (material || objective) },
+    { id: 'outcomes', heading: '2. Mục tiêu và chuẩn đầu ra', body: objective, items: ['Giải thích được khái niệm cốt lõi bằng ngôn ngữ của mình.', 'Phân tích được điều kiện áp dụng, đầu vào, đầu ra và giới hạn.', 'Thực hiện được nhiệm vụ và tạo ra minh chứng: ' + deliverable] },
+    { id: 'terms', heading: '3. Thuật ngữ và định nghĩa', items: keyTerms.map((item) => item.term + ': ' + item.definition) },
+    { id: 'principles', heading: '4. Nguyên lý, quy tắc và cách lựa chọn', items: principles.concat(sentences.slice(0, 5)) },
+    { id: 'worked-example', heading: '5. Ví dụ giải mẫu và phân tích', body: example, items: workedSteps },
+    { id: 'procedure', heading: '6. Quy trình thực hiện', items: guidedSteps },
+    { id: 'complexity', heading: '7. Phân tích, kiểm chứng và chất lượng', items: [
+      'Tính đúng: xác định invariant hoặc quy tắc phải luôn được giữ.',
+      'Trường hợp biên: dữ liệu rỗng, dữ liệu lớn, giá trị cực trị, mất kết nối hoặc trạng thái không mong đợi tùy nội dung.',
+      'Hiệu năng: quan sát thời gian, bộ nhớ, số bước hoặc độ phức tạp khi phù hợp; không khẳng định hiệu năng nếu chưa đo.',
+      'An toàn: kiểm tra quyền truy cập, dữ liệu đầu vào, secret và tác động khi thao tác thất bại.',
+      'Khả năng tái lập: ghi phiên bản công cụ, cấu hình mẫu, input và kết quả kiểm tra.'
+    ] },
+    codeSection,
+    { id: 'practice-levels', heading: '9. Bài tập theo mức độ', items: [
+      'Cơ bản: giải thích ' + concept.name + ' và hoàn thành một ví dụ đơn giản.',
+      'Vận dụng: ' + practice,
+      'Nâng cao: thay đổi một điều kiện của ví dụ, so sánh ít nhất hai phương án và nêu trade-off.',
+      'Debugging: tạo hoặc nhận một tình huống lỗi, tái hiện, tìm nguyên nhân gốc và kiểm tra bản sửa.'
+    ] },
+    { id: 'pitfalls', heading: '10. Sai lầm thường gặp và cách khắc phục', items: [
+      'Học thuộc định nghĩa nhưng không xác định được lúc nào áp dụng; hãy gắn khái niệm với input/output cụ thể.',
+      'Dùng kỹ thuật khi chưa kiểm tra điều kiện tiên quyết; hãy xác minh giả định trước khi thực hiện.',
+      'Chỉ thử một ví dụ đẹp; bổ sung dữ liệu biên, trường hợp lỗi và kiểm tra lặp lại.',
+      'Sửa lỗi theo cảm tính; tái hiện lỗi và thay đổi từng yếu tố để xác định nguyên nhân.',
+      'Bỏ qua tài liệu bàn giao; ghi rõ cách chạy, giới hạn, bằng chứng và kết luận.'
+    ] },
+    { id: 'review', heading: '11. Tự kiểm tra và ôn tập cuối bài', items: [
+      'Hãy giải thích khái niệm chính bằng 3–5 câu và nêu một tình huống áp dụng.',
+      'Điều kiện nào làm cho phương pháp trong bài không còn phù hợp?',
+      'Bạn sẽ kiểm tra giải pháp bằng những input, output hoặc phép đo nào?',
+      'Nêu một lỗi có thể xảy ra, cách tái hiện và cách xác nhận đã sửa đúng.',
+      'Tóm tắt sản phẩm cần bàn giao: ' + deliverable
+    ] }
+  ];
+  const assessmentBlueprint = {
+    questionTypes: [
+      { type: 'multiple_choice', label: 'Trắc nghiệm khái niệm và tình huống' },
+      { type: 'fill_blank', label: 'Điền khuyết thuật ngữ, lệnh, công thức hoặc kết quả' },
+      { type: codeExercise ? 'code_challenge' : 'design_task', label: codeExercise ? 'Viết và chạy code' : 'Thiết kế / mô phỏng' },
+      { type: 'debugging', label: 'Tìm và sửa lỗi' },
+      { type: 'short_answer', label: 'Giải thích ngắn và trace từng bước' },
+      { type: 'essay', label: 'Phân tích trade-off / tình huống' }
+    ],
+    difficulty: ['easy', 'medium', 'hard'],
+    scope: ['lesson', 'module', 'course', 'final']
+  };
+  return {
+    version: 'V8.3.0',
+    pedagogyVersion: 'V8.3.0',
+    title: 'Lý thuyết chuyên đề: ' + title,
+    matchContext,
+    moduleTitle,
+    status: 'draft-teacher-review-required',
+    conceptName: concept.name,
+    summary: material || concept.theory,
+    keyTerms,
+    corePrinciples: principles,
+    workedExample: { prompt: example, steps: workedSteps },
+    assessmentBlueprint,
+    coverage: { sections: sections.length, includesCodeLab: Boolean(codeExercise), includesDifficultyLevels: true, teacherReviewRequired: true },
+    sections,
+    sourceNote: 'Nội dung giải thích được biên soạn mới và cá nhân hóa từ tiêu đề, mục tiêu, mô tả, ví dụ và nhiệm vụ bài học. Đây là học liệu tham khảo nội bộ, chưa phải bản sao giáo trình hoặc đề cương chính thức; cần giảng viên chuyên môn rà soát trước khi phát hành và kích hoạt ngân hàng câu hỏi.'
+  };
 }
 module.exports = { buildSchoolTheory, buildUniversityTheory, fold };

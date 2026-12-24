@@ -3,7 +3,7 @@
 const curriculum = require('../../content/curriculum');
 const career = require('../../content/career-paths/catalog');
 const report = {
-  release: 'V8.0.0',
+  release: 'V8.3.0',
   purpose: 'Check that generated lesson theory is present, structured, and matched to lesson-topic context; this is a heuristic audit, not teacher accreditation.',
   schoolPrograms: ['ctst', 'kntt', 'canhdieu'].length,
   grades: 12,
@@ -33,17 +33,17 @@ function countContext(map, context) {
 function checkTheory(theory, lessonTitle, type) {
   const missingKey = type === 'school' ? 'schoolTheoryMissing' : 'universityTheoryMissing';
   const structureKey = type === 'school' ? 'schoolTheoryStructureErrors' : 'universityTheoryStructureErrors';
-  if (!theory || !Array.isArray(theory.sections) || theory.sections.length < 6 || !String(theory.summary || '').trim() || !String(theory.sourceNote || '').trim()) {
+  if (!theory || !Array.isArray(theory.sections) || theory.sections.length < (type === 'school' ? 6 : 11) || !String(theory.summary || '').trim() || !String(theory.sourceNote || '').trim()) {
     issue(structureKey, `${type} lesson "${lessonTitle}" has no complete theory object or six sections`);
     if (!theory) report[missingKey] += 1;
     return;
   }
-  const required = type === 'school' ? ['concept', 'principles', 'worked-example', 'method', 'misconceptions', 'self-check'] : ['concept', 'terms', 'example', 'procedure', 'deliverable', 'pitfalls'];
+  const required = type === 'school' ? ['concept', 'principles', 'worked-example', 'method', 'misconceptions', 'self-check'] : ['concept', 'outcomes', 'terms', 'principles', 'worked-example', 'procedure', 'complexity', 'practice-levels', 'pitfalls', 'review'];
   const ids = new Set(theory.sections.map((item) => item.id));
-  if (required.some((id) => !ids.has(id)) || theory.status !== 'draft-teacher-review-required' || theory.version !== 'V8.0.0') {
+  if (required.some((id) => !ids.has(id)) || theory.status !== 'draft-teacher-review-required' || theory.version !== (type === 'school' ? 'V8.0.0' : 'V8.3.0')) {
     issue(structureKey, `${type} lesson "${lessonTitle}" is missing required section IDs/status/version`);
   }
-  const exampleId = type === 'school' ? 'worked-example' : 'example';
+  const exampleId = 'worked-example';
   const example = theory.sections.find((item) => item.id === exampleId);
   const exampleText = `${example?.body || ''} ${(example?.items || []).join(' ')}`.trim();
   if (exampleText.length < 45) issue(type === 'school' ? 'schoolEmptyExamples' : 'universityTheoryStructureErrors', `${type} lesson "${lessonTitle}" has a thin worked example`);
