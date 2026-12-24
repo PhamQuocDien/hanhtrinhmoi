@@ -19,9 +19,25 @@ async function loadAssignments() {
   list.innerHTML = '<div class="assignment-empty">Đang tải bài tập…</div>';
   const data = await apiRequest('/api/assignments/my');
   loadedRows = data.rows || [];
+  const gradedCount = loadedRows.filter((row) => row.submission?.status === 'graded').length;
+  const submittedCount = loadedRows.filter((row) => row.submission?.status === 'submitted').length;
+  const todoCount = loadedRows.length - gradedCount - submittedCount;
   document.getElementById('assignmentTotal').textContent = loadedRows.length;
-  document.getElementById('assignmentSummary').textContent = loadedRows.length ? `${loadedRows.filter((row) => row.submission?.status === 'graded').length} đã chấm · ${loadedRows.filter((row) => row.submission?.status === 'submitted').length} chờ phản hồi` : 'Chưa có bài tập được giao từ các lớp đang tham gia.';
-  list.innerHTML = loadedRows.length ? loadedRows.map(renderRow).join('') : '<div class="assignment-empty">Bạn chưa có bài tập được giao.<br>Hãy xác nhận với giáo viên rằng tài khoản email của bạn đã được thêm vào lớp.</div>';
+  document.getElementById('assignmentTodo').textContent = todoCount;
+  document.getElementById('assignmentSubmitted').textContent = submittedCount;
+  document.getElementById('assignmentGraded').textContent = gradedCount;
+  document.getElementById('assignmentSummary').textContent = loadedRows.length
+    ? `${todoCount} chưa nộp · ${submittedCount} chờ phản hồi · ${gradedCount} đã chấm`
+    : 'Danh sách sẽ tự cập nhật khi giáo viên giao bài cho lớp của bạn.';
+  list.innerHTML = loadedRows.length ? loadedRows.map(renderRow).join('') : `
+    <div class="assignment-empty">
+      <div class="assignment-empty-mark" aria-hidden="true">✓</div>
+      <div>
+        <h3>Hiện chưa có bài tập nào được giao</h3>
+        <p>Khi giáo viên giao bài trong lớp, bài tập sẽ xuất hiện ở đây cùng hướng dẫn, hạn nộp và khu vực gửi bài. Trong lúc chờ, bạn có thể tiếp tục lộ trình tự học.</p>
+      </div>
+      <a href="/learning.html">Mở lộ trình học <span aria-hidden="true">↗</span></a>
+    </div>`;
 }
 async function init() {
   try {

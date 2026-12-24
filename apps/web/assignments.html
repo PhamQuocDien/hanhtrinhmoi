@@ -1,4 +1,82 @@
 <!doctype html>
-<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#102a43"><title>Bài tập được giao — Hành Trình Mới V8.0.4</title><link rel="stylesheet" href="/src/css/main.css"><link rel="stylesheet" href="/src/css/assignments.css"><script type="module" src="/src/js/assignments.js"></script></head>
-<body class="assignments-page"><header class="assignments-header"><a class="brand" href="/"><span class="brand-mark">H<span>.</span></span><span class="brand-name">hành trình <strong>mới</strong></span></a><nav><a href="/dashboard.html">Bảng điều khiển</a><a href="/learning.html">Lộ trình phổ thông</a><a href="/career.html">Ngành CNTT</a><a class="active" href="/assignments.html">Bài tập được giao</a></nav><div class="assignments-header-actions"><span class="user-chip"><span class="user-avatar" id="assignmentAvatar">H</span><span id="assignmentUserName">Học viên</span></span><button id="assignmentLogout" class="button button-primary button-small">Đăng xuất</button></div></header>
-<main class="assignments-shell"><section class="assignments-hero"><div><div class="eyebrow"><span class="eyebrow-icon">✎</span> YOUR ASSIGNMENTS · V8.0.4</div><h1>Bài tập của bạn.<br><span>Phản hồi từ giáo viên.</span></h1><p>Xem yêu cầu, nộp bài và theo dõi điểm cùng nhận xét theo từng lớp học.</p></div><div class="assignment-hero-stat"><span>HỒ SƠ HỌC TẬP</span><strong id="assignmentTotal">—</strong><small>bài được giao</small></div></section><div id="assignmentsAlert" class="form-alert" role="alert"></div><section class="assignment-filter-row"><div><h2>Danh sách bài tập</h2><p id="assignmentSummary">Đang tải bài tập từ các lớp bạn tham gia…</p></div><button class="button button-quiet button-small" id="refreshAssignments">Làm mới ↻</button></section><section id="assignmentList" class="assignment-list"><div class="assignment-empty">Đang tải bài tập…</div></section><aside class="assignment-help"><strong>Chưa thấy bài tập?</strong><p>Giáo viên cần thêm tài khoản của bạn vào lớp và giao bài ở trạng thái “Đã giao”. Nếu bạn vừa được thêm lớp, hãy làm mới trang.</p></aside><footer class="assignments-footer"><span>Hành Trình Mới V8.0.4 · Bài tập lớp học</span><a href="/teacher.html">Khu vực giáo viên</a></footer></main><div id="toastRegion" class="toast-region" aria-live="polite"></div></body></html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f4f5f3">
+  <title>Bài tập được giao — Hành Trình Mới V8.4.0</title>
+  <link rel="stylesheet" href="/src/css/main.css">
+  <link rel="stylesheet" href="/src/css/assignments.css?v=8.4.0">
+  <link rel="stylesheet" href="/src/css/product-ui.css?v=8.4.0">
+  <script type="module" src="/src/js/assignments.js?v=8.4.0"></script>
+</head>
+<body class="assignments-page app-product-page">
+  <header class="app-header">
+    <a class="brand app-brand" href="/" aria-label="Hành Trình Mới">
+      <span class="brand-mark">H<span>.</span></span>
+      <span class="brand-name">hành trình <strong>mới</strong></span>
+    </a>
+    <nav class="app-nav" aria-label="Điều hướng chính">
+      <a href="/dashboard.html">Tổng quan</a>
+      <a href="/learning.html">Phổ thông</a>
+      <a href="/career.html">Ngành CNTT</a>
+      <a class="active" href="/assignments.html">Bài tập</a>
+    </nav>
+    <div class="app-header-actions">
+      <span class="app-user-chip">
+        <span class="user-avatar" id="assignmentAvatar">H</span>
+        <span id="assignmentUserName">Học viên</span>
+      </span>
+      <button id="assignmentLogout" class="app-logout" type="button">Đăng xuất <span>↗</span></button>
+    </div>
+  </header>
+
+  <main class="assignments-shell app-content-shell">
+    <div id="assignmentsAlert" class="form-alert" role="alert"></div>
+
+    <section class="assignments-intro">
+      <div class="page-overline"><span></span> LỚP HỌC <b>/</b> BÀI TẬP</div>
+      <div class="assignments-intro-grid">
+        <div>
+          <h1>Bài tập được giao</h1>
+          <p>Những việc giáo viên giao cho bạn, cùng hạn nộp, bài làm và phản hồi sau khi chấm.</p>
+        </div>
+        <div class="assignment-total-card">
+          <span>TỔNG SỐ BÀI TẬP</span>
+          <strong id="assignmentTotal">—</strong>
+          <small>trong các lớp bạn tham gia</small>
+        </div>
+      </div>
+    </section>
+
+    <section class="assignment-status-grid" aria-label="Tình trạng bài tập">
+      <article class="assignment-status-card"><span class="status-caption">CHƯA NỘP</span><strong id="assignmentTodo">—</strong><small>Cần hoàn thành</small></article>
+      <article class="assignment-status-card"><span class="status-caption">ĐÃ NỘP</span><strong id="assignmentSubmitted">—</strong><small>Đang chờ giáo viên</small></article>
+      <article class="assignment-status-card"><span class="status-caption">ĐÃ CHẤM</span><strong id="assignmentGraded">—</strong><small>Có điểm và nhận xét</small></article>
+    </section>
+
+    <section class="assignment-list-section">
+      <div class="assignment-section-heading">
+        <div>
+          <span class="section-kicker">WORK TO COMPLETE</span>
+          <h2>Danh sách bài tập</h2>
+          <p id="assignmentSummary">Đang tải bài tập từ các lớp bạn tham gia…</p>
+        </div>
+        <button class="button button-quiet button-small" id="refreshAssignments" type="button">Làm mới <span aria-hidden="true">↻</span></button>
+      </div>
+      <section id="assignmentList" class="assignment-list" aria-live="polite">
+        <div class="assignment-empty">Đang tải bài tập…</div>
+      </section>
+    </section>
+
+    <aside class="assignment-help">
+      <div class="assignment-help-mark" aria-hidden="true">i</div>
+      <div><strong>Chưa thấy bài tập được giao?</strong><p>Sau khi nộp bài, bạn có thể cập nhật nội dung. Nếu bài đã được chấm, cập nhật sẽ gửi lại bài để giáo viên chấm lại và thay thế điểm cũ.</p></div>
+      <a href="/learning.html">Tiếp tục tự học <span>↗</span></a>
+    </aside>
+
+    <footer class="app-page-footer"><span>Hành Trình Mới <b>·</b> Không gian học tập</span><a href="/teacher.html">Khu vực giáo viên ↗</a></footer>
+  </main>
+  <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+</body>
+</html>

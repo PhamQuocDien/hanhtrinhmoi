@@ -5,32 +5,25 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#101f35">
 <meta name="description" content="Không gian học tập cá nhân trên Hành Trình Mới.">
-<title>Không gian học tập — Hành Trình Mới</title>
+<title>Không gian học tập — Hành Trình Mới V8.4.0</title>
 <link rel="stylesheet" href="/src/css/main.css">
-<link rel="stylesheet" href="/src/css/dashboard.css?v=8.3.1">
+<link rel="stylesheet" href="/src/css/dashboard.css?v=8.3.1"><link rel="stylesheet" href="/src/css/product-ui.css?v=8.4.0">
 <script type="module" src="/src/js/dashboard.js"></script>
 </head>
 <body class="dashboard-page">
-<header class="dashboard-topbar">
-  <a class="brand dashboard-brand" href="/" aria-label="Hành Trình Mới — Trang chủ">
-    <span class="brand-mark">H<span>.</span></span>
-    <span class="brand-name">hành trình <strong>mới</strong></span>
-  </a>
-  <nav class="dashboard-nav" aria-label="Điều hướng chính">
+<header class="app-header">
+  <a class="brand app-brand" href="/" aria-label="Hành Trình Mới"><span class="brand-mark">H<span>.</span></span><span class="brand-name">hành trình <strong>mới</strong></span></a>
+  <nav class="app-nav" aria-label="Điều hướng chính">
     <a class="active" href="/dashboard.html">Tổng quan</a>
-    <a href="/learning.html">Lộ trình phổ thông</a>
+    <a href="/learning.html">Phổ thông</a>
     <a href="/career.html">Ngành CNTT</a>
     <a href="/assignments.html">Bài tập</a>
   </nav>
-  <div class="dashboard-account">
-    <div class="dashboard-user">
-      <span class="user-avatar" id="userAvatar">H</span>
-      <span class="dashboard-user-copy"><strong id="userName">Tài khoản</strong><small>Không gian cá nhân</small></span>
-    </div>
-    <button class="dashboard-logout" id="logoutButton" type="button">Đăng xuất <span aria-hidden="true">↗</span></button>
+  <div class="app-header-actions">
+    <span class="app-user-chip"><span class="user-avatar" id="userAvatar">H</span><span id="userName">Tài khoản</span></span>
+    <button class="app-logout" id="logoutButton" type="button">Đăng xuất <span>↗</span></button>
   </div>
 </header>
-
 <main class="dashboard-shell">
   <div id="dashboardAlert" class="form-alert" role="alert"></div>
 
@@ -38,7 +31,7 @@
     <div class="dashboard-hero-orbit dashboard-hero-orbit-one"></div>
     <div class="dashboard-hero-orbit dashboard-hero-orbit-two"></div>
     <div class="dashboard-hero-copy">
-      <div class="dashboard-eyebrow"><span class="dashboard-eyebrow-dot"></span> YOUR LEARNING SPACE <span class="dashboard-eyebrow-line"></span> 01 / OVERVIEW</div>
+      <div class="dashboard-eyebrow"><span class="dashboard-eyebrow-dot"></span> KHÔNG GIAN HỌC TẬP <span class="dashboard-eyebrow-line"></span> 01 / TỔNG QUAN</div>
       <h1 id="welcomeTitle">Chào mừng bạn!</h1>
       <p id="welcomeDescription">Một hành trình học tốt bắt đầu từ việc xác định đúng mục tiêu.</p>
       <div class="dashboard-hero-meta">
@@ -83,7 +76,7 @@
   </section>
 
   <div class="dashboard-section-heading">
-    <div><span class="dashboard-section-kicker">YOUR LEARNING HUB</span><h2>Không gian học tập</h2><p>Mọi lộ trình của bạn, được sắp xếp gọn gàng trong một nơi.</p></div>
+    <div><span class="dashboard-section-kicker">KHÔNG GIAN HỌC CỦA BẠN</span><h2>Không gian học tập</h2><p>Mọi lộ trình của bạn, được sắp xếp gọn gàng trong một nơi.</p></div>
     <a href="/learning.html" class="dashboard-text-link">Khám phá tất cả <span aria-hidden="true">↗</span></a>
   </div>
 
@@ -92,7 +85,7 @@
       <article class="dashboard-learning-card school-learning-card">
         <div class="learning-card-art school-art" aria-hidden="true"><div class="school-art-ring"></div><div class="school-art-book"><span></span><span></span><span></span></div><div class="school-art-stamp">01</div></div>
         <div class="learning-card-content">
-          <div class="learning-card-meta"><span>01 / GENERAL EDUCATION</span><span class="learning-card-tag">LỚP 1–12</span></div>
+          <div class="learning-card-meta"><span>01 / PHỔ THÔNG</span><span class="learning-card-tag">LỚP 1–12</span></div>
           <h3>Lộ trình phổ thông</h3>
           <p>Chọn lớp, bộ sách và môn học. Học theo từng bài, luyện tập và mở khóa nội dung tiếp theo bằng kết quả của bạn.</p>
           <div class="learning-card-footer"><a href="/learning.html" class="dashboard-card-button button-dark">Khám phá lộ trình <span aria-hidden="true">↗</span></a><span class="learning-card-note">HỌC THEO CHƯƠNG TRÌNH</span></div>
@@ -101,10 +94,10 @@
       <article class="dashboard-learning-card it-learning-card">
         <div class="learning-card-art it-art" aria-hidden="true"><div class="it-art-window"><div class="it-window-top"><i></i><i></i><i></i></div><span class="it-code-line code-purple">const journey =</span><span class="it-code-line code-green">learn( );</span><span class="it-code-line code-muted">build · practice · grow</span></div><div class="it-art-orbit"></div><div class="it-art-stamp">02</div></div>
         <div class="learning-card-content">
-          <div class="learning-card-meta"><span>02 / COMPUTER SCIENCE</span><span class="learning-card-tag tag-violet">CNTT</span></div>
+          <div class="learning-card-meta"><span>02 / CÔNG NGHỆ THÔNG TIN</span><span class="learning-card-tag tag-violet">CNTT</span></div>
           <h3>Phát triển phần mềm</h3>
           <p>Khám phá lộ trình lập trình, cấu trúc dữ liệu, cơ sở dữ liệu và các kỹ năng công nghệ theo từng cấp độ.</p>
-          <div class="learning-card-footer"><a href="/career.html" class="dashboard-card-button button-violet">Mở lộ trình CNTT <span aria-hidden="true">↗</span></a><span class="learning-card-note">LEARN BY BUILDING</span></div>
+          <div class="learning-card-footer"><a href="/career.html" class="dashboard-card-button button-violet">Mở lộ trình CNTT <span aria-hidden="true">↗</span></a><span class="learning-card-note">HỌC QUA THỰC HÀNH</span></div>
         </div>
       </article>
       <div class="dashboard-quick-links">
@@ -115,7 +108,7 @@
 
     <aside class="dashboard-side-column">
       <section class="dashboard-profile-panel">
-        <div class="dashboard-panel-heading"><div><span class="dashboard-section-kicker">YOUR PROFILE</span><h3>Hồ sơ học tập</h3></div><a href="/survey.html" aria-label="Chỉnh sửa hồ sơ">↗</a></div>
+        <div class="dashboard-panel-heading"><div><span class="dashboard-section-kicker">HỒ SƠ CỦA BẠN</span><h3>Hồ sơ học tập</h3></div><a href="/survey.html" aria-label="Chỉnh sửa hồ sơ">↗</a></div>
         <div class="profile-completion-row"><span>Thông tin đầu vào</span><strong id="profileCompletionLabel">Chưa hoàn tất</strong></div>
         <div class="profile-progress-track"><span id="profileProgressBar"></span></div>
         <div class="profile-detail-list">
@@ -127,7 +120,7 @@
       </section>
 
       <section class="dashboard-next-panel">
-        <div class="dashboard-panel-heading"><div><span class="dashboard-section-kicker">RECOMMENDED ACTIONS</span><h3>Việc nên làm tiếp theo</h3></div><span class="next-panel-count">03</span></div>
+        <div class="dashboard-panel-heading"><div><span class="dashboard-section-kicker">GỢI Ý HỌC TẬP</span><h3>Việc nên làm tiếp theo</h3></div><span class="next-panel-count">03</span></div>
         <div class="dashboard-next-list" id="nextSteps">
           <a class="dashboard-next-item" href="/survey.html"><span class="next-item-number">01</span><span><strong>Hoàn thành hồ sơ đầu vào</strong><small>Chia sẻ mục tiêu và định hướng học tập.</small></span><b>↗</b></a>
           <a class="dashboard-next-item" href="/learning.html"><span class="next-item-number">02</span><span><strong>Chọn lộ trình phù hợp</strong><small>Bắt đầu từ môn học bạn quan tâm.</small></span><b>↗</b></a>
