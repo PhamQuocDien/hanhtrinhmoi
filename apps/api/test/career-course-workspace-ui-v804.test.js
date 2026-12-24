@@ -22,9 +22,9 @@ test('IT course dialog fills the viewport instead of opening as a small modal', 
 });
 
 test('career page cache-busts the UI assets so an old small-dialog stylesheet is not reused', () => {
-  assert.match(html, /\/src\/css\/career\.css\?v=8\.0\.4/);
-  assert.match(html, /\/src\/js\/career\.js\?v=8\.0\.4/);
-  assert.match(html, /Hành Trình Mới V8\.0\.4/);
+  assert.match(html, /\/src\/css\/career\.css\?v=8\.3\.0/);
+  assert.match(html, /\/src\/js\/career\.js\?v=8\.3\.0/);
+  assert.match(html, /Hành Trình Mới V8\.3\.0/);
 });
 
 test('static HTML responses cannot keep an old career page for an hour', () => {
@@ -32,8 +32,8 @@ test('static HTML responses cannot keep an old career page for an hour', () => {
   assert.match(server, /no-cache, no-store, must-revalidate/);
 });
 test('health endpoint reports V8.2.0, HTM ML, Agent and optional n8n capability', () => {
-  assert.match(server, /version:\s*'8\.2\.0'/);
+  assert.match(server, /version:\s*'8\.3\.0'/);
   assert.match(server, /learningML:\s*'htm-mastery-predictor-v1'/);
-  assert.match(server, /aiAgent:\s*'htm-learning-agent-v2'/);
+  assert.match(server, /aiAgent:\s*'htm-learning-agent-v3'/);
   assert.match(server, /n8n:\s*getN8nStatus\(\)\.enabled/);
 });

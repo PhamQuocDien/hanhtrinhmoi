@@ -62,7 +62,9 @@ test('university IT theory is returned for every course lesson and uses lesson-s
       lessons += 1;
       assert.ok(lesson.theory?.sections?.length >= 6, `${course.title}: ${lesson.title}`);
       assert.ok(lesson.theory.conceptName);
-      assert.equal(lesson.theory.version, 'V8.0.0');
+      assert.equal(lesson.theory.version, 'V8.3.0');
+      assert.ok(lesson.theory.sections.length >= 11);
+      assert.ok(lesson.theory.assessmentBlueprint.questionTypes.some((item) => item.type === 'fill_blank'));
       assert.equal(lesson.theory.status, 'draft-teacher-review-required');
       assert.ok(lesson.theory.matchContext);
       if (lesson.codeExercise) assert.equal(Object.hasOwn(lesson.codeExercise, 'testCases'), false);

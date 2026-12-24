@@ -6,7 +6,8 @@ const LANGUAGE_MATCHERS = {
   csharp: [/^C# \(/i],
   javascript: [/^JavaScript \(Node\.js 22/i, /^JavaScript \(Node\.js 20/i, /^JavaScript \(/i],
   python: [/^Python \(3\.14/i, /^Python \(3\.13/i, /^Python \(3\.12/i, /^Python \(3\.11/i, /^Python \(3\./i],
-  sql: [/^SQL \(SQLite/i]
+  sql: [/^SQL \(SQLite/i],
+  assembly: [/^Assembly \(NASM/i, /^NASM/i]
 };
 const DEFAULT_LANGUAGE_IDS = { cpp: 105, java: 91, csharp: 51, javascript: 102, python: 113, sql: 82 };
 let languageCache = { at: 0, items: [] };
@@ -68,7 +69,9 @@ async function getLanguageId(alias, config) {
   } catch (error) {
     if (!DEFAULT_LANGUAGE_IDS[alias]) throw error;
   }
-  return DEFAULT_LANGUAGE_IDS[alias];
+  const fallbackId = DEFAULT_LANGUAGE_IDS[alias];
+  if (fallbackId) return fallbackId;
+  throw new Error('Judge0 không có runtime phù hợp cho ngôn ngữ ' + alias + '.');
 }
 function decodeResult(result) {
   return {

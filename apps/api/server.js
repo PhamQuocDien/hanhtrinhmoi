@@ -17,6 +17,7 @@ const surveyRoutes = require('./src/routes/survey.routes');
 const adminRoutes = require('./src/routes/admin.routes');
 const learningRoutes = require('./src/routes/learning.routes');
 const careerRoutes = require('./src/routes/career.routes');
+const platformRoutes = require('./src/routes/platform.routes');
 const teacherRoutes = require('./src/routes/teacher.routes');
 const assignmentRoutes = require('./src/routes/assignments.routes');
 const { createCsrfToken, csrfProtection } = require('./src/middleware/security');
@@ -70,7 +71,7 @@ app.use((req, res, next) => {
 const apiLimiter = rateLimit({ windowMs: 60 * 1000, limit: 180, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Quá nhiều yêu cầu. Vui lòng thử lại sau.' } });
 app.use('/api', apiLimiter);
 
-app.get('/api/health', (_req, res) => res.json({ status: 'ok', version: '8.2.0', database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected', courses: 'grades-1-to-12-and-it-career-groups-1-to-9', aiMode: process.env.AI_MODE || 'SMART', learningML: 'htm-mastery-predictor-v1', aiAgent: 'htm-learning-agent-v2', n8n: getN8nStatus().enabled ? 'configured' : 'optional-not-configured' }));
+app.get('/api/health', (_req, res) => res.json({ status: 'ok', version: '8.3.0', database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected', courses: 'grades-1-to-12-and-it-career-groups-1-to-9', aiMode: process.env.AI_MODE || 'SMART', learningML: 'htm-mastery-predictor-v1', aiAgent: 'htm-learning-agent-v3', n8n: getN8nStatus().enabled ? 'configured' : 'optional-not-configured' }));
 app.get('/api/csrf', (req, res) => {
   const token = createCsrfToken();
   res.cookie('csrfToken', token, { httpOnly: false, secure: isProduction, sameSite: 'lax', path: '/', maxAge: 2 * 60 * 60 * 1000 });
@@ -134,6 +135,7 @@ async function start() {
   app.use('/api/admin', adminRoutes);
   app.use('/api/learning', learningRoutes);
   app.use('/api/career', careerRoutes);
+app.use('/api/platform', platformRoutes);
   app.use('/api/teacher', teacherRoutes);
   app.use('/api/assignments', assignmentRoutes);
   app.use(express.static(WEB_ROOT, { extensions: ['html'], maxAge: isProduction ? '1h' : 0, setHeaders(res, filePath) { if (path.extname(filePath).toLowerCase() === '.html') res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate'); } }));

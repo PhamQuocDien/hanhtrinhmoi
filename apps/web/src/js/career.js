@@ -14,6 +14,7 @@ let currentProgress = null;
 let selectedLesson = null;
 let activeAssessment = null;
 let activeAssessmentPanelId = 'careerQuizPanel';
+let activeModuleAssessmentId = '';
 let assessmentDraftTimer = null;
 
 function pct(progress) { return Math.max(0, Math.min(100, Number(progress?.percent || 0))); }
@@ -66,9 +67,31 @@ function refreshMetrics() {
   if (crumb && group) crumb.innerHTML = `Công nghệ thông tin <span>/</span> Nhóm ${Number(group.number)} · ${escapeHtml(group.title)}`;
   if (heroTitle && group) heroTitle.innerHTML = `${escapeHtml(group.title)}<span>.</span><br><em>Learn. Build. Run.</em>`;
 }
+function renderCourseSpecialTools(course) {
+  const panel = document.getElementById('courseSpecialTools');
+  if (!panel) return;
+  const tools = [];
+  if (course.groupId === 'it-group-6' || /network|mạng máy tính|routing|switching|cisco/i.test([course.title, course.code, course.groupTitle].join(' '))) {
+    tools.push('<a href="/network-lab.html"><strong>Network Lab</strong><span>Thực hành CLI router, interface, static route và ping trên topology 3 router.</span><b>Mở phòng lab ↗</b></a>');
+  }
+  if (/computer architecture|assembly|hợp ngữ|kiến trúc máy tính|ktmt|linux/i.test([course.title, course.code, course.groupTitle].join(' '))) {
+    tools.push('<a href="/linux-workspace.html"><strong>Linux & Assembly Workspace</strong><span>Viết NASM/C++, terminal Linux ảo và chạy code trong sandbox.</span><b>Mở workspace ↗</b></a>');
+  }
+  panel.innerHTML = tools.length ? '<div class="course-tools-heading"><span>CÔNG CỤ THỰC HÀNH RIÊNG CHO MÔN HỌC</span></div><div class="course-tools-grid">' + tools.join('') + '</div>' : '';
+}
+function renderCertificateLibrary(rows) {
+  const target = document.getElementById('certificateLibraryCards');
+  if (!target) return;
+  if (!activeUser || !['student', 'university_student'].includes(activeUser.role)) {
+    target.innerHTML = '<p class="career-panel-note">Đăng nhập để xem chứng chỉ của bạn.</p>';
+    return;
+  }
+  target.innerHTML = rows.length ? rows.map((item) => '<article class="certificate-library-card"><span>HTM SKILL CERTIFICATE</span><h3>' + escapeHtml(item.courseTitle) + '</h3><strong>' + escapeHtml(item.certificateId) + '</strong><small>' + Number(item.score) + '/100 · ' + escapeHtml(new Date(item.issuedAt).toLocaleDateString('vi-VN')) + '</small><a target="_blank" rel="noopener" href="' + escapeHtml(window.location.origin + item.verifyPath) + '">Xác minh chứng chỉ ↗</a></article>').join('') : '<div class="catalog-loading">Bạn chưa có chứng chỉ. Hoàn thành khóa học và bài thi cuối khóa để đạt chứng nhận kỹ năng.</div>';
+}
 function renderDialogModules() {
   if (!currentCourse) return;
   const completed = new Set(currentProgress?.completedLessonIds || []);
+  renderCourseSpecialTools(currentCourse);
   let lessonPosition = 0;
   document.getElementById('dialogModules').innerHTML = currentCourse.modules.map((module, moduleIndex) => `<details class="dialog-module" ${moduleIndex === 0 ? 'open' : ''}><summary><span class="module-number">${String(moduleIndex + 1).padStart(2, '0')}</span><span><strong>${escapeHtml(module.title)}</strong><small>${escapeHtml(module.summary)} · ${module.lessons.length} bài</small></span></summary><div class="module-lessons">${module.lessons.map((lesson) => {
     const index = lessonPosition++;
@@ -76,7 +99,7 @@ function renderDialogModules() {
     const unlocked = index === 0 || completed.has(currentCourse.lessons[index - 1]?.id);
     const buttonLabel = done ? 'Đã hoàn thành ✓' : !currentProgress?.enrolled ? 'Thêm khóa học' : unlocked ? 'Mở bài' : '🔒 Bị khóa';
     return `<div class="module-lesson"><span class="lesson-index">${String(index + 1).padStart(2, '0')}</span><div><strong>${escapeHtml(lesson.title)}</strong><small>${lesson.minutes} phút · ${escapeHtml(lesson.objective)}</small></div><button type="button" class="button ${done ? 'button-quiet' : 'button-primary'}" data-study-lesson="${escapeHtml(lesson.id)}" ${(!currentProgress?.enrolled || !unlocked) ? 'disabled' : ''}>${buttonLabel}</button></div>`;
-  }).join('')}</div></details>`).join('');
+  }).join('')}</div><div class="module-assessment-action"><span>${module.lessons.every((lesson) => completed.has(lesson.id)) ? 'Đã hoàn thành toàn chương.' : 'Hoàn thành toàn bộ bài để mở bài kiểm tra cuối chương.'}</span><button type="button" class="button button-quiet" data-module-assessment="${escapeHtml(module.id)}" ${(!currentProgress?.enrolled || !module.lessons.every((lesson) => completed.has(lesson.id))) ? 'disabled' : ''}>Kiểm tra cuối chương ↗</button></div></details>`).join('');
   const enrollButton = document.getElementById('enrollCourseButton');
   enrollButton.hidden = Boolean(currentProgress?.enrolled) || ['teacher', 'admin'].includes(activeUser?.role);
   enrollButton.textContent = 'Thêm vào lộ trình';
@@ -89,6 +112,9 @@ function renderDialogModules() {
   const progressNote = currentProgress?.enrolled ? `${currentProgress.completedLessons}/${currentProgress.lessonCount} bài đã hoàn thành · ${currentProgress.percent}%` : 'Xem trước lộ trình — thêm khóa học để lưu tiến độ.';
   document.getElementById('dialogCourseMeta').insertAdjacentHTML('beforeend', `<span>${escapeHtml(progressNote)}</span>`);
   document.getElementById('lessonPanel').hidden = true;
+  const moduleAssessmentPanel = document.getElementById('moduleAssessmentPanel'); if (moduleAssessmentPanel) moduleAssessmentPanel.hidden = true;
+  activeModuleAssessmentId = '';
+  const certificatePanel = document.getElementById('courseCertificatePanel'); if (certificatePanel) certificatePanel.hidden = !currentProgress?.enrolled;
   document.getElementById('courseFinalQuizPanel').hidden = true;
   activeAssessment = null;
   activeAssessmentPanelId = 'careerQuizPanel';
@@ -107,12 +133,84 @@ function renderDialogModules() {
     finalButton.textContent = finalEligibility ? 'Bắt đầu kiểm tra cuối khóa ↗' : !currentProgress?.enrolled ? 'Thêm khóa học để mở khóa' : 'Hoàn thành bài học để mở khóa';
   }
 }
+function renderRecommendations(data) {
+  const section = document.getElementById('learningRecommendations');
+  const cards = document.getElementById('recommendationCards');
+  if (!section || !cards || !activeUser || !['student', 'university_student'].includes(activeUser.role)) return;
+  section.hidden = false;
+  const summary = data.summary || {};
+  document.getElementById('recommendationSummary').textContent =
+    'Đang học ' + summary.enrolledCourses + ' khóa · hoàn thành ' + summary.completedLessons + '/' + summary.totalLessons +
+    ' bài (' + summary.completionPercent + '%)' + (summary.recentAverage !== null && summary.recentAverage !== undefined ? ' · điểm gần đây trung bình ' + summary.recentAverage + '/100' : '');
+  document.getElementById('recommendationConfidence').textContent = data.confidenceNote || '';
+  const items = data.recommendations || [];
+  cards.innerHTML = items.length ? items.map((item) => '<article class="recommendation-card"><span>' + escapeHtml(item.title) + '</span><h3>' + escapeHtml(item.lessonTitle || item.courseTitle) + '</h3><p>' + escapeHtml(item.reason) + '</p><button type="button" data-recommend-course="' + escapeHtml(item.courseId) + '" data-recommend-lesson="' + escapeHtml(item.lessonId || '') + '">' + escapeHtml(item.actionLabel || 'Mở lộ trình') + ' ↗</button></article>').join('') : '<div class="catalog-loading">Chưa có đề xuất. Hãy thêm một khóa học để HTM Brain bắt đầu theo dõi tiến độ.</div>';
+}
+function renderSubscription(plans, subscription) {
+  const target = document.getElementById('subscriptionCards');
+  if (!target) return;
+  const current = subscription?.planId || 'free';
+  const pendingText = subscription?.requestStatus === 'pending' ? ' · Yêu cầu ' + String(subscription.requestedPlan || '').toUpperCase() + ' đang chờ' : '';
+  const status = document.getElementById('subscriptionStatus');
+  if (status) status.textContent = subscription
+    ? 'Gói hiện tại: ' + subscription.planName + pendingText + ' · HTM Brain hôm nay: ' + subscription.aiRequestsToday + '/' + subscription.aiDailyLimit + ' lượt.'
+    : 'Xem quyền lợi Free, Go và Pro. Đăng nhập để đăng ký nâng cấp.';
+  target.innerHTML = (plans || []).map((plan) => {
+    const active = current === plan.id;
+    const pending = subscription?.requestStatus === 'pending' && subscription.requestedPlan === plan.id;
+    const canUpgrade = activeUser && ['student', 'university_student'].includes(activeUser.role);
+    const action = active ? '<span class="plan-current">Gói đang dùng</span>' :
+      pending ? '<span class="plan-current">Đang chờ duyệt</span>' :
+      plan.id === 'free' ? '<span class="plan-current">Gói khởi đầu</span>' :
+      '<button type="button" data-upgrade-plan="' + escapeHtml(plan.id) + '">' + (canUpgrade ? 'Gửi yêu cầu nâng cấp' : activeUser ? 'Dành cho học viên' : 'Đăng nhập để đăng ký') + '</button>';
+    return '<article class="subscription-card ' + (plan.id === 'pro' ? 'subscription-pro' : '') + '"><div class="subscription-card-top"><span>' + escapeHtml(plan.name) + '</span><strong>' + escapeHtml(plan.priceLabel) + '</strong></div><p>' + escapeHtml(plan.description) + '</p><ul>' + (plan.features || []).map((feature) => '<li>' + escapeHtml(feature) + '</li>').join('') + '</ul><small>' + escapeHtml(plan.billingLabel || '') + '</small>' + action + '</article>';
+  }).join('');
+}
+async function loadCourseCertificate() {
+  const panel = document.getElementById('courseCertificatePanel');
+  if (!panel || !currentCourse || panel.hidden) return;
+  if (!activeUser || !['student', 'university_student'].includes(activeUser.role)) {
+    panel.innerHTML = '<p>Đăng nhập bằng tài khoản học viên để theo dõi điều kiện chứng chỉ.</p>';
+    return;
+  }
+  panel.innerHTML = '<p>Đang kiểm tra điều kiện chứng chỉ…</p>';
+  try {
+    const data = await apiRequest('/api/platform/certificates/course/' + encodeURIComponent(currentCourse.id));
+    if (data.certificate) {
+      const certificate = data.certificate;
+      panel.innerHTML = '<div class="certificate-issued"><span>SKILL CERTIFICATE · VERIFIED RECORD</span><h3>Đã cấp chứng chỉ</h3><p>' + escapeHtml(certificate.courseTitle) + '</p><strong>' + escapeHtml(certificate.certificateId) + '</strong><small>Điểm cuối khóa: ' + Number(certificate.score) + '/100 · ' + escapeHtml(new Date(certificate.issuedAt).toLocaleDateString('vi-VN')) + '</small><a target="_blank" rel="noopener" href="' + escapeHtml(window.location.origin + certificate.verifyPath) + '">Mở trang xác minh ↗</a></div>';
+    } else {
+      const reasons = { not_enrolled:'Bạn chưa đăng ký khóa học.', lessons_incomplete:'Hoàn thành tất cả bài học theo lộ trình để mở điều kiện chứng chỉ.', final_assessment_required:'Bạn cần vượt qua bài kiểm tra cuối khóa đã được chấm.' };
+      panel.innerHTML = '<div class="certificate-pending"><span>SKILL CERTIFICATE</span><h3>Chứng chỉ kỹ năng</h3><p>' + escapeHtml(reasons[data.reason] || 'Bạn chưa đủ điều kiện cấp chứng chỉ.') + '</p><small>' + (data.lessonsComplete ? 'Đã hoàn thành toàn bộ bài học.' : 'Cần hoàn thành toàn bộ bài học.') + '</small>' + (data.eligible ? '<button type="button" id="issueCourseCertificate">Cấp chứng chỉ kỹ năng ↗</button>' : '') + '</div>';
+    }
+  } catch (error) { panel.textContent = error.message || 'Không tải được trạng thái chứng chỉ.'; }
+}
+async function loadLearningOverview() {
+  const planResponse = await apiRequest('/api/platform/plans');
+  let subscription = null;
+  if (activeUser && ['student', 'university_student'].includes(activeUser.role)) {
+    const results = await Promise.all([
+      apiRequest('/api/platform/subscription'),
+      apiRequest('/api/career/recommendations'),
+      apiRequest('/api/platform/certificates')
+    ]);
+    subscription = results[0].subscription;
+    renderRecommendations(results[1]);
+    renderCertificateLibrary(results[2].certificates || []);
+  } else {
+    renderCertificateLibrary([]);
+    const recommendationSection = document.getElementById('learningRecommendations');
+    if (recommendationSection) recommendationSection.hidden = true;
+  }
+  renderSubscription(planResponse.plans, subscription);
+}
 async function openCourse(courseId) {
   try {
     const data = await apiRequest(`/api/career/courses/${encodeURIComponent(courseId)}`);
     currentCourse = data.course;
     currentProgress = data.progress;
     renderDialogModules();
+    await loadCourseCertificate();
     if (typeof dialog.showModal === 'function') dialog.showModal(); else dialog.setAttribute('open', 'open');
     await restoreCourseFinalAssessment();
   } catch (error) { showToast(error.message || 'Không tải được lộ trình khóa học.', 'error'); }
@@ -296,6 +394,8 @@ function openStudyLesson(lessonId) {
       currentProgress = result.progress;
       await loadCatalog(false);
       renderDialogModules();
+      await loadLearningOverview();
+      await loadCourseCertificate();
       showToast(result.courseCompleted ? 'Hoàn thành toàn bộ khóa học. Chúc mừng bạn!' : 'Đã lưu tiến độ bài học.');
       openStudyLesson(lesson.id);
     } catch (error) { showToast(error.message || 'Không cập nhật được tiến độ.', 'error'); event.currentTarget.disabled = false; }
@@ -312,7 +412,7 @@ function renderCareerAssessment(session, panelId = 'careerQuizPanel') {
   panel.hidden = false;
   const answers = new Map((session.draftAnswers || []).map((item) => [item.questionId, String(item.answer || '')]));
   if (session.status && session.status !== 'in_progress') {
-    panel.innerHTML = `<div class="career-quiz-result"><span class="lesson-study-label">KẾT QUẢ ĐỀ · ${escapeHtml(session.examId)}</span><h4>${session.status === 'needs_review' ? 'Đã nộp — chờ chấm tự luận/mã nguồn' : session.scopeType === 'final' ? 'Đã hoàn thành bài kiểm tra cuối khóa' : 'Đã hoàn thành bài luyện tập'}</h4><p>Điểm chấm tự động: <strong>${session.autoGradedScore ?? session.score ?? '—'}${session.autoGradedScore === null || session.autoGradedScore === undefined ? '' : '/100'}</strong>. ${session.manualReviewPending ? `${session.manualReviewPending} câu đang chờ giáo viên chấm.` : (session.passed ? 'Đạt ngưỡng 70 điểm.' : 'Chưa đạt ngưỡng 70 điểm.')}</p><button class="button button-primary" id="retakeCareerAssessment" type="button">${session.scopeType === 'final' ? 'Thi lại cuối khóa ↻' : 'Tạo đề mới'}</button></div>`;
+    panel.innerHTML = `<div class="career-quiz-result"><span class="lesson-study-label">KẾT QUẢ ĐỀ · ${escapeHtml(session.examId)}</span><h4>${session.status === 'needs_review' ? 'Đã nộp — chờ chấm tự luận/mã nguồn' : session.scopeType === 'final' ? 'Đã hoàn thành bài kiểm tra cuối khóa' : session.scopeType === 'module' ? 'Đã hoàn thành bài kiểm tra cuối chương' : 'Đã hoàn thành bài luyện tập'}</h4><p>Điểm chấm tự động: <strong>${session.autoGradedScore ?? session.score ?? '—'}${session.autoGradedScore === null || session.autoGradedScore === undefined ? '' : '/100'}</strong>. ${session.manualReviewPending ? `${session.manualReviewPending} câu đang chờ giáo viên chấm.` : (session.passed ? 'Đạt ngưỡng 70 điểm.' : 'Chưa đạt ngưỡng 70 điểm.')}</p><button class="button button-primary" id="retakeCareerAssessment" type="button">${session.scopeType === 'final' ? 'Thi lại cuối khóa ↻' : 'Tạo đề mới'}</button></div>`;
     return;
   }
   const questions = session.questions || [];
@@ -353,6 +453,61 @@ async function restoreCourseFinalAssessment() {
     if (session.courseId !== currentCourse.id || session.scopeType !== 'final') return;
     renderCareerAssessment(session, 'courseFinalQuizPanel');
   } catch (_error) { sessionStorage.removeItem(courseFinalAssessmentStorageKey()); }
+}
+function moduleAssessmentStorageKey(moduleId) {
+  return 'htm-v83-module-assessment:' + (activeUser?.id || 'anonymous') + ':' + (currentCourse?.id || '') + ':' + moduleId;
+}
+async function startModuleAssessment(moduleId) {
+  if (!activeUser || !currentProgress?.enrolled) {
+    showToast('Hãy đăng nhập và thêm khóa học vào lộ trình trước khi kiểm tra chương.', 'error');
+    return;
+  }
+  const module = currentCourse?.modules?.find((item) => item.id === moduleId);
+  if (!module) return;
+  if (!module.lessons.every((lesson) => (currentProgress.completedLessonIds || []).includes(lesson.id))) {
+    showToast('Hãy hoàn thành toàn bộ bài học trong chương trước.', 'error');
+    return;
+  }
+  if (assessmentDraftTimer) clearTimeout(assessmentDraftTimer);
+  activeModuleAssessmentId = moduleId;
+  const panel = document.getElementById('moduleAssessmentPanel');
+  if (!panel) return;
+  panel.hidden = false;
+  activeAssessment = null;
+  activeAssessmentPanelId = 'moduleAssessmentPanel';
+  const button = document.querySelector('[data-module-assessment="' + CSS.escape(moduleId) + '"]');
+  if (button) { button.disabled = true; button.textContent = 'Đang tạo đề…'; }
+  try {
+    const key = moduleAssessmentStorageKey(moduleId);
+    const existingId = sessionStorage.getItem(key);
+    if (existingId) {
+      try {
+        const existing = await apiRequest('/api/career/assessments/' + encodeURIComponent(existingId));
+        if (existing.courseId === currentCourse.id && existing.scopeType === 'module' && existing.moduleId === moduleId && existing.status === 'in_progress') {
+          renderCareerAssessment(existing, 'moduleAssessmentPanel');
+          panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          showToast('Đã khôi phục bài kiểm tra chương đang làm.');
+          return;
+        }
+      } catch (_error) { /* Start a fresh session when the saved assessment is no longer available. */ }
+      sessionStorage.removeItem(key);
+    }
+    const session = await apiRequest('/api/career/courses/' + encodeURIComponent(currentCourse.id) + '/assessments', {
+      method: 'POST',
+      body: JSON.stringify({ scopeType: 'module', moduleId, count: 15, blueprintPreset: 'standard' })
+    });
+    sessionStorage.setItem(key, session.examId);
+    session.draftAnswers = [];
+    renderCareerAssessment(session, 'moduleAssessmentPanel');
+    panel.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    showToast('Đã tạo bài kiểm tra cuối chương gồm ' + session.questionCount + ' câu.');
+  } catch (error) {
+    panel.innerHTML = '<p class="career-quiz-error">' + escapeHtml(error.message || 'Không tạo được bài kiểm tra cuối chương.') + '</p><p class="career-quiz-help">Ngân hàng chỉ sử dụng câu hỏi đúng chương đã được giáo viên duyệt và kích hoạt.</p>';
+    panel.hidden = false;
+    showToast(error.message || 'Không tạo được bài kiểm tra chương.', 'error');
+  } finally {
+    if (button) { button.disabled = false; button.textContent = 'Kiểm tra cuối chương ↗'; }
+  }
 }
 async function startCourseFinalAssessment() {
   const eligibility = Boolean(currentProgress?.enrolled) && currentCourse?.lessons?.length > 0 && currentCourse.lessons.every((lesson) => (currentProgress.completedLessonIds || []).includes(lesson.id));
@@ -454,6 +609,7 @@ async function submitCareerAssessment() {
     const result = await apiRequest(`/api/career/assessments/${encodeURIComponent(activeAssessment.examId)}/submit`, { method: 'POST', body: JSON.stringify({ answers: collectCareerAnswers() }) });
     activeAssessment = { ...activeAssessment, status: result.manualReviewPending ? 'needs_review' : 'submitted', score: result.score, autoGradedScore: result.autoGradedScore, passed: result.passed, manualReviewPending: result.manualReviewPending };
     renderCareerAssessment(activeAssessment, panelId);
+    await loadCourseCertificate();
     showToast(result.message || 'Đã nộp bài.');
   } catch (error) { showToast(error.message || 'Không nộp được bài.', 'error'); if (button) { button.disabled = false; button.textContent = 'Nộp bài và xem kết quả'; } }
 }
@@ -508,6 +664,7 @@ async function init() {
       }
     }
     await loadCatalog();
+    await loadLearningOverview();
   } catch (error) {
     courseGrid.innerHTML = '';
     showAlert(alertBox, error.message || 'Không tải được danh mục ngành nghề.');
@@ -537,7 +694,9 @@ courseGrid.addEventListener('click', async (event) => {
   if (open) return openCourse(open.dataset.openCourse);
   if (enroll) return enrollCourse(enroll.dataset.enrollCourse);
 });
-document.getElementById('dialogModules').addEventListener('click', (event) => {
+document.getElementById('dialogModules').addEventListener('click', async (event) => {
+  const moduleButton = event.target.closest('[data-module-assessment]');
+  if (moduleButton && !moduleButton.disabled) { await startModuleAssessment(moduleButton.dataset.moduleAssessment); return; }
   const button = event.target.closest('[data-study-lesson]');
   if (button && !button.disabled) openStudyLesson(button.dataset.studyLesson);
 });
@@ -547,9 +706,42 @@ document.getElementById('courseFinalQuizPanel').addEventListener('click', async 
   if (event.target.closest('#retakeCareerAssessment')) await startCourseFinalAssessment();
 });
 document.getElementById('startCourseFinalAssessment').addEventListener('click', startCourseFinalAssessment);
+document.getElementById('moduleAssessmentPanel')?.addEventListener('change', scheduleCareerDraftSave);
+document.getElementById('moduleAssessmentPanel')?.addEventListener('click', async (event) => {
+  if (event.target.closest('#submitCareerAssessment')) await submitCareerAssessment();
+  if (event.target.closest('#retakeCareerAssessment') && activeModuleAssessmentId) await startModuleAssessment(activeModuleAssessmentId);
+});
 document.getElementById('enrollCourseButton').addEventListener('click', () => currentCourse && enrollCourse(currentCourse.id));
 document.getElementById('closeCourseDialog').addEventListener('click', () => dialog.close());
 document.getElementById('closeCourseFooter').addEventListener('click', () => dialog.close());
 document.getElementById('courseSearch').addEventListener('input', renderCourses);
 document.getElementById('logoutButton')?.addEventListener('click', async () => { try { await logout(); } catch (error) { showToast(error.message, 'error'); } });
+document.getElementById('learningRecommendations')?.addEventListener('click', async (event) => {
+  const button = event.target.closest('[data-recommend-course]');
+  if (!button) return;
+  await openCourse(button.dataset.recommendCourse);
+  if (button.dataset.recommendLesson) openStudyLesson(button.dataset.recommendLesson);
+});
+document.getElementById('subscriptionCards')?.addEventListener('click', async (event) => {
+  const button = event.target.closest('[data-upgrade-plan]');
+  if (!button) return;
+  if (!activeUser) { window.location.assign('/login.html?next=' + encodeURIComponent('/career.html')); return; }
+  button.disabled = true;
+  try {
+    const result = await apiRequest('/api/platform/subscription/request', { method: 'POST', body: JSON.stringify({ planId: button.dataset.upgradePlan }) });
+    showToast(result.message || 'Đã gửi yêu cầu nâng cấp.');
+    await loadLearningOverview();
+  } catch (error) { showToast(error.message || 'Không gửi được yêu cầu nâng cấp.', 'error'); button.disabled = false; }
+});
+document.getElementById('courseCertificatePanel')?.addEventListener('click', async (event) => {
+  if (!event.target.closest('#issueCourseCertificate') || !currentCourse) return;
+  const button = document.getElementById('issueCourseCertificate');
+  button.disabled = true;
+  try {
+    const result = await apiRequest('/api/platform/certificates/course/' + encodeURIComponent(currentCourse.id) + '/issue', { method: 'POST', body: JSON.stringify({}) });
+    showToast(result.message || 'Đã cấp chứng chỉ.');
+    await loadCourseCertificate();
+    await loadLearningOverview();
+  } catch (error) { showToast(error.message || 'Chưa thể cấp chứng chỉ.', 'error'); button.disabled = false; }
+});
 init();

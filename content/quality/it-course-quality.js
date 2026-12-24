@@ -1,6 +1,6 @@
 'use strict';
 
-const QUALITY_VERSION = 'V8.0.3';
+const QUALITY_VERSION = 'V8.3.0';
 const PROJECT_RUBRIC = Object.freeze([
   { criterion: 'Đáp ứng yêu cầu', points: 30, descriptor: 'Luồng cốt lõi chạy đúng tiêu chí nghiệm thu và xử lý trường hợp thất bại.' },
   { criterion: 'Kiểm chứng', points: 25, descriptor: 'Có ca kiểm thử bình thường, biên và không hợp lệ; ghi rõ kết quả mong đợi/thực tế.' },
