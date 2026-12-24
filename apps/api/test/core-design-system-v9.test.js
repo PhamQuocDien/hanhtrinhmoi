@@ -16,7 +16,7 @@ const pages = [
 test('all web workspaces load the V9 core design system last', () => {
   for (const page of pages) {
     const html = read(path.join('apps/web', page));
-    const coreCss = html.indexOf('/src/css/core-ui.css?v=9.0.0');
+    const coreCss = html.indexOf('/src/css/core-ui.css?v=9.1.0');
     assert.notEqual(coreCss, -1, page + ' must load core-ui.css');
     assert.ok(coreCss < html.indexOf('</head>'), page + ' must load the stylesheet in <head>');
     const styleLinks = [...html.matchAll(/<link[^>]+rel="stylesheet"[^>]*>/g)];
@@ -25,7 +25,7 @@ test('all web workspaces load the V9 core design system last', () => {
       if (link[0].includes('core-ui.css')) continue;
       assert.ok(link.index < coreCss, page + ' must load core-ui.css after existing styles');
     }
-    assert.equal(html.indexOf('/src/css/core-ui.css?v=9.0.0'), html.lastIndexOf('/src/css/core-ui.css?v=9.0.0'), page + ' must not load it twice');
+    assert.equal(html.indexOf('/src/css/core-ui.css?v=9.1.0'), html.lastIndexOf('/src/css/core-ui.css?v=9.1.0'), page + ' must not load it twice');
   }
 });
 

@@ -10,6 +10,7 @@ const { MIN_FINAL_ASSESSMENT_QUESTIONS, getCourseFinalAssessmentEligibility, has
 const { requireLearner } = require('../middleware/security');
 const { recordActivity } = require('../services/activity-log');
 const catalog = require('../../../../content/career-paths/catalog');
+const uteSubjectDirectory = require('../../../../content/career-paths/ute-subject-directory');
 const softwareCatalog = require('../../../../content/career-paths/software-development');
 const { runCode } = require('../services/code-runner.service');
 const { runLearningAgent } = require('../services/learning-agent.service');
@@ -64,6 +65,11 @@ router.get('/catalog', async (req, res, next) => {
     const courses = catalog.listCourses().map((item) => ({ ...item, progress: publicEnrollment(byCourse.get(item.id), catalog.getCourse(item.id)) }));
     res.json({ version: 'V8.0.3', groups, courses, contentNotice: 'Lộ trình V8.0.3 bổ sung đầu ra, rubric, hướng dẫn học theo bước và bộ khung code theo chủ đề. Nội dung tự biên soạn cần được giảng viên rà soát theo đề cương của cơ sở đào tạo; chỉ bài code có sandbox exercise mới có nút chạy code.' });
   } catch (error) { next(error); }
+});
+
+
+router.get('/subjects', (req, res) => {
+  res.json(uteSubjectDirectory.buildPublicDirectory(catalog));
 });
 
 router.get('/groups/:groupId', async (req, res, next) => {

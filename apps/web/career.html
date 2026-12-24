@@ -5,7 +5,7 @@
   <title>CNTT & Lộ trình nghề nghiệp — Hành Trình Mới V8.4.0</title>
   <link rel="stylesheet" href="/src/css/main.css"><link rel="stylesheet" href="/src/css/career.css?v=8.4.0"><link rel="stylesheet" href="/src/css/code-lab.css"><link rel="stylesheet" href="/src/css/product-ui.css?v=8.4.0">
   <script type="module" src="/src/js/career.js?v=8.4.0"></script>
-  <link rel="stylesheet" href="/src/css/core-ui.css?v=9.0.0">
+  <link rel="stylesheet" href="/src/css/core-ui.css?v=9.1.0">
 </head>
 <body class="career-page">
   <header class="app-header">
@@ -27,7 +27,7 @@
     <section class="career-hero career-hero-human">
       <div class="career-hero-copy">
         <div class="page-overline"><span></span> CÔNG NGHỆ THÔNG TIN <b>/</b> LỘ TRÌNH NGHỀ NGHIỆP</div>
-        <p class="career-breadcrumb">9 nhóm chuyên ngành <span>·</span> 34 khóa học <span>·</span> Học theo năng lực</p>
+        <p class="career-breadcrumb">9 nhóm ngành CNTT <span>·</span> 34 khóa học hiện có <span>·</span> Danh mục học phần UTE mở rộng</p>
         <h1>Học để làm được.<br><em>Làm để tiến xa hơn.</em></h1>
         <p class="career-lead">Chọn hướng đi trong ngành CNTT, học kiến thức nền tảng, thực hành bằng công cụ chuyên môn và hoàn thiện sản phẩm qua từng chặng.</p>
         <div class="career-hero-actions">
@@ -50,6 +50,44 @@
     <div id="careerAlert" class="form-alert" role="alert"></div>
     <section id="learningRecommendations" class="career-recommendations" hidden><div class="career-overview-heading"><div><span class="section-kicker">HTM BRAIN · PHÂN TÍCH TIẾN ĐỘ</span><h2>Lộ trình học nên tiếp tục</h2><p id="recommendationSummary">Đang đọc tiến độ học tập của tài khoản này.</p></div><a href="#courseCatalog">Khám phá khóa học</a></div><div id="recommendationCards" class="recommendation-grid"></div><small id="recommendationConfidence" class="career-panel-note"></small></section>
     <section class="career-metrics"><article><span class="metric-icon">01</span><div><strong id="courseCount">—</strong><span>Khóa học trong nhóm</span></div></article><article><span class="metric-icon metric-icon-green">02</span><div><strong id="lessonCount">—</strong><span>Bài học thực hành</span></div></article><article><span class="metric-icon metric-icon-orange">03</span><div><strong id="pathwayCount">—</strong><span>Hướng nghề trong nhóm</span></div></article><article><span class="metric-icon metric-icon-violet">04</span><div><strong id="enrolledCount">0</strong><span>Khóa đã thêm vào lộ trình</span></div></article></section>
+    <section id="uteSubjectDirectory" class="career-section ute-subject-directory">
+      <div class="career-section-heading">
+        <div>
+          <div class="section-kicker">UTE · SUBJECT DIRECTORY</div>
+          <h2>Danh mục học phần CNTT<br><span>và kiến thức bổ trợ.</span></h2>
+          <p id="uteSubjectDirectoryIntro">Tổng hợp các môn đại cương, nền tảng, chuyên ngành, kỹ năng và tốt nghiệp đã được nhắc đến trong quá trình xây dựng lộ trình.</p>
+        </div>
+        <p class="ute-directory-guidance">Tìm theo tên môn, lọc theo nhóm hoặc tình trạng học liệu. Môn chưa có lộ trình sẽ được đánh dấu rõ.</p>
+      </div>
+      <div class="ute-directory-toolbar">
+        <label class="ute-directory-search" for="uteSubjectSearch">
+          <span>Tìm học phần</span>
+          <input id="uteSubjectSearch" type="search" placeholder="Ví dụ: Hệ điều hành, Python, Xác suất thống kê…">
+        </label>
+        <label for="uteSubjectGroupFilter">
+          <span>Nhóm môn</span>
+          <select id="uteSubjectGroupFilter"><option value="">Tất cả nhóm môn</option></select>
+        </label>
+        <label for="uteSubjectAvailabilityFilter">
+          <span>Tình trạng</span>
+          <select id="uteSubjectAvailabilityFilter">
+            <option value="">Tất cả tình trạng</option>
+            <option value="related">Có khóa học liên quan</option>
+            <option value="tool">Có công cụ thực hành</option>
+            <option value="planned">Chưa có lộ trình riêng</option>
+          </select>
+        </label>
+      </div>
+      <div class="ute-directory-summary" id="uteSubjectSummary" aria-live="polite">
+        <span>Đang tải danh mục học phần…</span>
+      </div>
+      <div id="uteSubjectGrid" class="ute-subject-group-list" aria-live="polite">
+        <div class="catalog-loading">Đang tải danh mục học phần UTE…</div>
+      </div>
+      <aside class="ute-directory-note" id="uteSubjectDisclaimer">
+        Danh mục tham khảo, không thay thế đề cương chính thức của đúng khóa tuyển sinh.
+      </aside>
+    </section>
     <section id="itGroups" class="career-section"><div class="career-section-heading"><div><div class="section-kicker">KHÁM PHÁ NGÀNH CNTT</div><h2>Chọn nhóm ngành.<br><span>Đi theo lộ trình của bạn.</span></h2></div><p>Từ phát triển web, AI và dữ liệu đến bảo mật, cloud, IoT và công nghệ kinh doanh. Mỗi nhóm có khóa học, bài học và hướng nghề riêng.</p></div><div id="groupGrid" class="it-group-grid"><div class="catalog-loading">Đang tải các nhóm ngành...</div></div></section>
     <section id="learningPaths" class="career-section"><div class="career-section-heading"><div><div class="section-kicker">CHỌN ĐIỂM ĐẾN</div><h2>Một nhóm ngành.<br><span>Nhiều hướng phát triển.</span></h2></div><p>Mỗi hướng nghề là tập hợp khóa học được đề xuất theo mục tiêu công việc. Bạn có thể xem khóa học riêng lẻ và điều chỉnh đường đi của mình.</p></div><div id="pathwayGrid" class="pathway-grid"><div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div></div></section>
     <section id="courseCatalog" class="career-section course-section"><div class="career-section-heading course-heading"><div><div class="section-kicker">LỘ TRÌNH KHÓA HỌC</div><h2 id="courseHeading">Các khóa học của Nhóm 1</h2><p id="courseSubheading">Từ nền tảng đến đồ án tổng hợp.</p></div><div class="course-filters"><label for="courseSearch">Tìm khóa học</label><input id="courseSearch" type="search" placeholder="Tên khóa, mã môn, kỹ năng…"></div></div><div id="courseGrid" class="course-grid"><div class="catalog-loading">Đang tải danh mục khóa học...</div></div></section>
