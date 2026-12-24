@@ -38,8 +38,8 @@ test('certificate issue requires all lessons and a passed final assessment', () 
   assert.match(platformRoutes, /course\.lessons\.every\(\(lesson\) => completed\.has\(lesson\.id\)\)/);
   assert.match(platformRoutes, /scopeType: 'final', status: 'submitted', passed: true/);
   assert.match(platformRoutes, /certificateEligibility/);
-  assert.match(platformRoutes, /scopeType === 'module'/);
-  assert.match(platformRoutes, /bài kiểm tra cuối chương/);
+  assert.match(careerRoutes, /scopeType === 'module'/);
+  assert.match(careerRoutes, /bài kiểm tra cuối chương/);
   assert.match(certificateModel, /certificateId/);
   assert.match(platformRoutes, /certificates\/verify/);
   assert.match(certificatePage, /id="certificateDocument"/);

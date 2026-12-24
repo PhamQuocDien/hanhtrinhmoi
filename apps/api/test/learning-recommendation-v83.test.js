@@ -29,7 +29,7 @@ test('recommendations prioritize review after a low score and suggest the next u
   assert.equal(result.recommendations[0].type, 'review');
   assert.equal(result.recommendations[0].lessonId, 'net-l1');
   assert.ok(result.recommendations.some((item) => item.type === 'continue' && item.lessonId === 'net-l2'));
-  assert.ok(result.recommendations.some((item) => item.type === 'explore' && item.courseId === 'net-advanced'));
+  assert.equal(result.recommendations.some((item) => item.type === 'explore' && item.courseId === 'net-advanced'), false);
 });
 
 test('a completed course with a passed final exam recommends the skill certificate', () => {
@@ -59,4 +59,13 @@ test('a newer passing result for a lesson suppresses an old low score recommenda
     ]
   });
   assert.equal(result.recommendations.some((item) => item.type === 'review' && item.lessonId === 'net-l1'), false);
+});
+
+test('a next course is suggested only when its prerequisite course is completed', () => {
+  const result = buildCareerRecommendations({
+    courses,
+    enrollments: [{ courseId: 'net-basic', completedLessonIds: ['net-l1', 'net-l2', 'net-l3'], status: 'completed' }],
+    assessments: []
+  });
+  assert.ok(result.recommendations.some((item) => item.type === 'explore' && item.courseId === 'net-advanced'));
 });
