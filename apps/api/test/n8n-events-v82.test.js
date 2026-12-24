@@ -33,8 +33,8 @@ test('tutor event never exports student prompt or identity', () => {
   const event = normalizeEvent('learning.tutor.used', {
     grade: 9,
     subjectCode: 'ict',
-    agentMode: 'gemini-ai',
-    toolCount: 2,
+    agentMode: 'knowledge-rag',
+    toolCount: 4,
     fallback: false,
     message: 'private question',
     userId: 'private-id'
@@ -42,8 +42,8 @@ test('tutor event never exports student prompt or identity', () => {
   assert.deepEqual(event.data, {
     grade: 9,
     subjectCode: 'ict',
-    agentMode: 'gemini-ai',
-    toolCount: 2,
+    agentMode: 'knowledge-rag',
+    toolCount: 4,
     fallback: false
   });
 });

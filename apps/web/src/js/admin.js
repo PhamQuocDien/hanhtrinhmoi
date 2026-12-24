@@ -97,6 +97,29 @@ async function loadMlModel() {
     notice.textContent = error.message || 'Không tải được trạng thái HTM Neural.';
   }
 }
+async function loadBrainStatus() {
+  const state = document.getElementById('brainState');
+  const notice = document.getElementById('brainNotice');
+  try {
+    const data = await apiRequest('/api/admin/ai/agent-status');
+    const agent = data.agent || {};
+    const knowledge = agent.knowledgeBase || {};
+    const scopes = knowledge.scopes || [];
+    const scopeSummary = scopes.map((item) => item.label + (item.courseCount ? ' (' + item.courseCount + ' khóa)' : '')).join(' · ');
+    state.textContent = agent.localKnowledgeReady ? 'KHO TRI THỨC SẴN SÀNG' : 'CHƯA SẴN SÀNG';
+    document.getElementById('brainKnowledgeState').textContent = agent.localKnowledgeReady ? 'Đã nạp' : 'Không khả dụng';
+    document.getElementById('brainProviderState').textContent = agent.providerConfigured ? 'Gemini ON' : 'RAG cục bộ';
+    document.getElementById('brainToolCount').textContent = String((agent.tools || []).length);
+    notice.textContent = (agent.name || 'HTM Brain') + ' v' + (agent.version || '—') + '. ' +
+      (scopeSummary || 'Chương trình học đang sẵn sàng truy xuất.') + '. ' +
+      (agent.providerConfigured ? 'Gemini đã được cấu hình để tổng hợp câu trả lời.' : 'Chưa có GEMINI_API_KEY: hệ thống trả lời bằng truy xuất học liệu và quy tắc sư phạm, chưa phải mô hình ngôn ngữ sinh văn bản.') +
+      ' Nội dung khung vẫn cần giáo viên rà soát; ML không tự chấm hoặc mở khóa bài.';
+  } catch (error) {
+    state.textContent = 'KHÔNG KẾT NỐI';
+    notice.textContent = error.message || 'Không tải được trạng thái HTM Brain.';
+  }
+}
+
 async function retrainMlModel() {
   const button = document.getElementById('retrainMlModel');
   button.disabled = true;
@@ -454,12 +477,13 @@ async function init() {
     initGradeSelects();
     document.querySelectorAll('.admin-tab').forEach((button) => button.addEventListener('click', () => setActiveTab(button.dataset.tab)));
     document.getElementById('logoutButton').addEventListener('click', async () => { try { await logout(); } catch (error) { showToast(error.message, 'error'); } });
-    await Promise.all([populateLocation('content'), populateLocation('question'), populateLocation('word'), loadCareerQuestionCourses(), loadOverview(), loadMlModel()]);
+    await Promise.all([populateLocation('content'), populateLocation('question'), populateLocation('word'), loadCareerQuestionCourses(), loadOverview(), loadMlModel(), loadBrainStatus()]);
     await Promise.all([loadUsers(), loadActivity(), loadContent(), loadQuestions()]);
   } catch (error) { showAlert(alertBox, error.message || 'Không tải được dữ liệu quản trị.'); }
 }
 
 document.getElementById('refreshMlModel').addEventListener('click', loadMlModel);
+document.getElementById('refreshBrainStatus').addEventListener('click', loadBrainStatus);
 document.getElementById('retrainMlModel').addEventListener('click', retrainMlModel);
 document.getElementById('auditEmailButton').addEventListener('click', auditEmail);
 document.getElementById('emailDiagnosticInput').addEventListener('keydown', (event) => { if (event.key === 'Enter') { event.preventDefault(); auditEmail(); } });

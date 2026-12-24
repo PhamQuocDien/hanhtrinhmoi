@@ -12,6 +12,8 @@ const { recordActivity } = require('../services/activity-log');
 const catalog = require('../../../../content/career-paths/catalog');
 const softwareCatalog = require('../../../../content/career-paths/software-development');
 const { runCode } = require('../services/code-runner.service');
+const { runLearningAgent } = require('../services/learning-agent.service');
+const { queueN8nEvent } = require('../services/n8n-events.service');
 const { rateLimit } = require('express-rate-limit');
 const router = express.Router();
 
@@ -68,6 +70,77 @@ router.get('/groups/:groupId', async (req, res, next) => {
     if (!group) return res.status(404).json({ error: 'Không tìm thấy nhóm ngành CNTT.' });
     const courses = catalog.listCourses(group.id);
     res.json({ group, courses, pathways: group.pathways || [] });
+  } catch (error) { next(error); }
+});
+
+const careerTutorLimiter = rateLimit({ windowMs: 60 * 1000, limit: 10, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Bạn đã hỏi trợ giảng quá nhiều lần. Hãy thử lại sau.' } });
+router.post('/tutor', careerTutorLimiter, requireLearner, async (req, res, next) => {
+  try {
+    const courseId = String(req.body.courseId || '').trim();
+    const lessonId = String(req.body.lessonId || '').trim();
+    const message = String(req.body.message || '').trim().slice(0, 1500);
+    if (!message) return res.status(400).json({ error: 'Hãy nhập câu hỏi cho trợ giảng.' });
+    const course = catalog.getCourse(courseId);
+    if (!course) return res.status(404).json({ error: 'Không tìm thấy khóa học.' });
+    const lessonIndex = (course.lessons || []).findIndex((item) => item.id === lessonId);
+    if (lessonIndex < 0) return res.status(404).json({ error: 'Không tìm thấy bài học trong khóa này.' });
+    const enrollment = await CareerEnrollment.findOne({ user: req.session.user.id, courseId: course.id, status: { $in: ['in_progress', 'completed'] } }).lean();
+    if (!enrollment) return res.status(403).json({ error: 'Hãy thêm khóa học vào lộ trình trước khi hỏi trợ giảng.' });
+    const completed = new Set(enrollment.completedLessonIds || []);
+    if (lessonIndex > 0 && !completed.has(course.lessons[lessonIndex - 1].id)) {
+      return res.status(423).json({ error: 'Hãy hoàn thành bài học trước để mở trợ giảng cho phần này.' });
+    }
+    const lesson = course.lessons[lessonIndex];
+    const recent = await CareerAssessmentSession.find({
+      user: req.session.user.id,
+      courseId: course.id,
+      lessonId,
+      status: { $in: ['submitted', 'needs_review'] }
+    }).sort({ createdAt: -1 }).limit(3).select('score autoGradedScore status createdAt').lean();
+    const recentSummary = recent.length
+      ? 'Kết quả gần đây: ' + recent.map((item) => (item.autoGradedScore ?? item.score ?? 'chưa chấm') + '/100').join(', ')
+      : 'Chưa có kết quả bài kiểm tra của bài này.';
+    const lessonContext = {
+      ...lesson,
+      subjectCode: 'ict',
+      subjectName: course.title,
+      parts: [
+        { title: 'Mục tiêu', content: lesson.objective || '' },
+        { title: 'Lý thuyết', content: lesson.material || '' },
+        { title: 'Ví dụ', content: lesson.example || '' },
+        { title: 'Thực hành', content: lesson.practice || '' },
+        { title: 'Sản phẩm', content: lesson.deliverable || '' }
+      ]
+    };
+    const result = await runLearningAgent({
+      message,
+      lesson: lessonContext,
+      grade: null,
+      progressSummary: course.title + ': đã hoàn thành ' + completed.size + '/' + course.lessons.length + ' bài. ' + recentSummary,
+      knowledgeContext: {
+        scope: 'career',
+        subjectCode: 'ict',
+        courseId: course.id,
+        lessonId,
+        courseTitle: course.title
+      }
+    });
+    await recordActivity(req, {
+      action: 'career.tutor.used',
+      targetType: 'career-lesson',
+      targetId: lessonId,
+      targetName: lesson.title,
+      description: 'Người học sử dụng HTM Brain trong bài học CNTT.',
+      metadata: { courseId: course.id, agentMode: result.mode, retrievedSources: result.agent?.retrievedSources || 0 }
+    });
+    queueN8nEvent('learning.tutor.used', {
+      grade: null,
+      subjectCode: 'ict',
+      agentMode: result.mode,
+      toolCount: result.agent?.toolsUsed?.length || 0,
+      fallback: Boolean(result.agent?.fallback)
+    });
+    res.json({ ...result, courseId: course.id, lessonId });
   } catch (error) { next(error); }
 });
 

@@ -40,8 +40,8 @@ function normalizeEvent(eventType, payload = {}, now = new Date()) {
     data = {
       grade: Number.isInteger(grade) && grade >= 1 && grade <= 12 ? grade : null,
       subjectCode: safeText(payload.subjectCode),
-      agentMode: ['gemini-ai', 'rule-based'].includes(payload.agentMode) ? payload.agentMode : 'unknown',
-      toolCount: Math.max(0, Math.min(3, Number(payload.toolCount) || 0)),
+      agentMode: ['gemini-ai', 'knowledge-rag', 'rule-based'].includes(payload.agentMode) ? payload.agentMode : 'unknown',
+      toolCount: Math.max(0, Math.min(4, Number(payload.toolCount) || 0)),
       fallback: Boolean(payload.fallback)
     };
   } else if (eventType === 'learning.ml.retrained') {
