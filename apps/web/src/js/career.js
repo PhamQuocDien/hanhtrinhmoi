@@ -4,6 +4,8 @@ const alertBox = document.getElementById('careerAlert');
 const courseGrid = document.getElementById('courseGrid');
 const pathwayGrid = document.getElementById('pathwayGrid');
 const groupGrid = document.getElementById('groupGrid');
+const subjectDirectoryGrid = document.getElementById('uteSubjectGrid');
+let subjectDirectoryData = null;
 const dialog = document.getElementById('courseDialog');
 let activeUser = null;
 let catalogData = null;
@@ -30,6 +32,77 @@ function renderGroups() {
   if (!groupGrid) return;
   groupGrid.innerHTML = catalogData.groups.map((group) => `<button type="button" class="it-group-card ${activeGroupId === group.id ? 'is-selected' : ''}" data-group="${escapeHtml(group.id)}" aria-pressed="${activeGroupId === group.id}"><span class="it-group-number">${String(group.number).padStart(2, '0')}</span><div class="it-group-card-copy"><h3>${escapeHtml(group.title)}</h3><p>${escapeHtml(group.description || group.englishTitle || '')}</p><div class="it-group-careers">${(group.careers || []).slice(0, 3).map((career) => `<span>${escapeHtml(career)}</span>`).join('')}</div></div><div class="it-group-stat"><strong>${Number(group.courseCount || 0)}</strong><span>khóa</span><strong>${Number(group.lessonCount || 0)}</strong><span>bài học</span></div></button>`).join('');
 }
+
+function renderSubjectDirectory() {
+  if (!subjectDirectoryGrid || !subjectDirectoryData) return;
+  const query = (document.getElementById('uteSubjectSearch')?.value || '').trim().toLocaleLowerCase('vi-VN');
+  const groupFilter = document.getElementById('uteSubjectGroupFilter')?.value || '';
+  const availabilityFilter = document.getElementById('uteSubjectAvailabilityFilter')?.value || '';
+  let visibleCount = 0;
+  const sections = subjectDirectoryData.groups
+    .filter((group) => !groupFilter || group.id === groupFilter)
+    .map((group) => {
+      const subjects = group.subjects.filter((item) => {
+        const haystack = [item.title, item.description, item.requirementLabel, ...(item.relatedCourses || []).map((course) => course.title + ' ' + course.code)].join(' ').toLocaleLowerCase('vi-VN');
+        return (!query || haystack.includes(query)) && (!availabilityFilter || item.availability === availabilityFilter);
+      });
+      if (!subjects.length) return '';
+      visibleCount += subjects.length;
+      const cards = subjects.map((item) => {
+        const related = (item.relatedCourses || []).map((course) =>
+          '<button type="button" class="ute-subject-related-link" data-subject-course="' + escapeHtml(course.id) + '"><span>' + escapeHtml(course.title) + '</span><small>' + escapeHtml(course.code) + '</small><b aria-hidden="true">↗</b></button>'
+        ).join('');
+        const tools = (item.toolLinks || []).map((tool) =>
+          '<a class="ute-subject-tool-link" href="' + escapeHtml(tool.href) + '">' + escapeHtml(tool.label) + ' <span aria-hidden="true">↗</span></a>'
+        ).join('');
+        const availabilityClass = item.availability === 'related' ? 'has-related-course' : item.availability === 'tool' ? 'has-practice-tool' : 'planned-subject';
+        const resources = related || tools
+          ? '<div class="ute-subject-resources">' + related + tools + '</div>'
+          : '<div class="ute-subject-no-resource">Lộ trình riêng đang chờ biên soạn.</div>';
+        return '<article class="ute-subject-card">' +
+          '<div class="ute-subject-card-top"><span class="ute-subject-requirement">' + escapeHtml(item.requirementLabel) + '</span>' +
+          '<span class="ute-subject-availability ' + availabilityClass + '">' + escapeHtml(item.availabilityLabel) + '</span></div>' +
+          '<h3>' + escapeHtml(item.title) + '</h3><p>' + escapeHtml(item.description) + '</p>' + resources + '</article>';
+      }).join('');
+      return '<section class="ute-subject-group" aria-label="' + escapeHtml(group.title) + '">' +
+        '<div class="ute-subject-group-heading"><div><span>SUBJECT AREA</span><h3>' + escapeHtml(group.title) + '</h3></div><b>' + subjects.length + ' học phần</b></div>' +
+        '<div class="ute-subject-grid">' + cards + '</div></section>';
+    }).filter(Boolean);
+  subjectDirectoryGrid.innerHTML = sections.length ? sections.join('') : '<div class="ute-subject-empty">Không tìm thấy học phần phù hợp. Hãy đổi từ khóa hoặc bộ lọc.</div>';
+  const total = Number(subjectDirectoryData.summary?.subjectCount || 0);
+  const related = Number(subjectDirectoryData.summary?.relatedCourseCount || 0);
+  const planned = Number(subjectDirectoryData.summary?.plannedCount || 0);
+  const tool = Number(subjectDirectoryData.summary?.toolCount || 0);
+  const summary = document.getElementById('uteSubjectSummary');
+  if (summary) {
+    summary.innerHTML = '<div><strong>' + visibleCount + '</strong><span>đang hiển thị</span></div>' +
+      '<div><strong>' + total + '</strong><span>học phần đã tổng hợp</span></div>' +
+      '<div><strong>' + related + '</strong><span>có khóa học liên quan</span></div>' +
+      '<div><strong>' + tool + '</strong><span>có công cụ thực hành</span></div>' +
+      '<div><strong>' + planned + '</strong><span>chưa có lộ trình riêng</span></div>';
+  }
+}
+
+async function loadSubjectDirectory() {
+  if (!subjectDirectoryGrid) return;
+  try {
+    subjectDirectoryData = await apiRequest('/api/career/subjects');
+    const groupFilter = document.getElementById('uteSubjectGroupFilter');
+    if (groupFilter) {
+      groupFilter.innerHTML = '<option value="">Tất cả nhóm môn</option>' + subjectDirectoryData.groups.map((group) =>
+        '<option value="' + escapeHtml(group.id) + '">' + escapeHtml(group.title) + '</option>'
+      ).join('');
+    }
+    const intro = document.getElementById('uteSubjectDirectoryIntro');
+    if (intro) intro.textContent = subjectDirectoryData.summary.groupCount + ' nhóm kiến thức · ' + subjectDirectoryData.summary.subjectCount + ' học phần đã tổng hợp. Có thể mở khóa học bổ trợ hoặc công cụ thực hành khi được liên kết.';
+    const disclaimer = document.getElementById('uteSubjectDisclaimer');
+    if (disclaimer) disclaimer.textContent = subjectDirectoryData.disclaimer;
+    renderSubjectDirectory();
+  } catch (error) {
+    subjectDirectoryGrid.innerHTML = '<div class="ute-subject-empty">Không tải được danh mục học phần: ' + escapeHtml(error.message || 'Lỗi kết nối') + '.</div>';
+  }
+}
+
 function renderPathways() {
   const group = currentGroup();
   const pathways = group?.pathways || [];
@@ -665,7 +738,7 @@ async function init() {
       }
     }
     await loadCatalog();
-    await loadLearningOverview();
+    await Promise.all([loadLearningOverview(), loadSubjectDirectory()]);
   } catch (error) {
     courseGrid.innerHTML = '';
     showAlert(alertBox, error.message || 'Không tải được danh mục ngành nghề.');
@@ -688,6 +761,13 @@ pathwayGrid.addEventListener('click', (event) => {
   activePathway = button.dataset.pathway;
   renderPathways(); renderCourses();
   document.getElementById('courseCatalog').scrollIntoView({ behavior: 'smooth', block: 'start' });
+});
+document.getElementById('uteSubjectSearch')?.addEventListener('input', renderSubjectDirectory);
+document.getElementById('uteSubjectGroupFilter')?.addEventListener('change', renderSubjectDirectory);
+document.getElementById('uteSubjectAvailabilityFilter')?.addEventListener('change', renderSubjectDirectory);
+subjectDirectoryGrid?.addEventListener('click', async (event) => {
+  const button = event.target.closest('[data-subject-course]');
+  if (button) await openCourse(button.dataset.subjectCourse);
 });
 courseGrid.addEventListener('click', async (event) => {
   const open = event.target.closest('[data-open-course]');
