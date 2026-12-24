@@ -804,6 +804,7 @@ document.getElementById('uteSubjectSearch')?.addEventListener('input', renderSub
 document.getElementById('uteSubjectGroupFilter')?.addEventListener('change', renderSubjectDirectory);
 document.getElementById('uteSubjectAvailabilityFilter')?.addEventListener('change', renderSubjectDirectory);
 document.getElementById('closeUteSubjectRoadmap')?.addEventListener('click', () => document.getElementById('uteSubjectRoadmapDialog')?.close());
+document.getElementById('closeUteSubjectRoadmapFooter')?.addEventListener('click', () => document.getElementById('uteSubjectRoadmapDialog')?.close());
 subjectDirectoryGrid?.addEventListener('click', async (event) => {
   const roadmapButton = event.target.closest('[data-subject-roadmap]');
   if (roadmapButton) { await openSubjectRoadmap(roadmapButton.dataset.subjectRoadmap, roadmapButton); return; }
