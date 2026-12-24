@@ -589,7 +589,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--htm-primary)}
 .ute-directory-toolbar label>span{font-size:9px;letter-spacing:.07em;text-transform:uppercase}
 .ute-directory-toolbar input,.ute-directory-toolbar select{width:100%;min-width:0}
 .ute-directory-summary{
-  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:9px;margin:0 0 18px
+  display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin:0 0 18px
 }
 .ute-directory-summary>div{
   min-width:0;display:grid;gap:3px;padding:12px 14px;border:1px solid var(--htm-line);
@@ -644,6 +644,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--htm-primary)}
   background:#fffaf1;color:#8a714d;font-size:10px;line-height:1.75
 }
 @media(max-width:1050px){
+  .ute-directory-summary{grid-template-columns:repeat(3,minmax(0,1fr))}
   .ute-subject-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .ute-directory-toolbar{grid-template-columns:minmax(0,1fr) minmax(180px,.7fr)}
   .ute-directory-search{grid-column:1/-1}
@@ -662,7 +663,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--htm-primary)}
 .ute-subject-roadmap-button{
   width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;
   padding:10px 12px;border:1px solid #d9e4fb;border-radius:10px;background:#edf3ff;
-  color:#234fba;font:800 11px/1.3 inherit;text-align:left;cursor:pointer;
+  color:#234fba;font:inherit;font-size:11px;font-weight:800;line-height:1.3;text-align:left;cursor:pointer;
   transition:background .18s ease,border-color .18s ease,transform .18s ease
 }
 .ute-subject-roadmap-button:hover{background:#e4edff;border-color:#b7c9f5;transform:translateY(-1px)}
