@@ -39,14 +39,22 @@ function renderSubjectRoadmap(roadmap) {
   return '<div class="ute-roadmap-body">' +
     '<div class="ute-roadmap-kicker">UTE SUBJECT ROADMAP · LỘ TRÌNH TỰ HỌC</div>' +
     '<div class="ute-roadmap-title-row"><div><h2>' + escapeHtml(roadmap.title) + '</h2><p>' + escapeHtml(group?.title || 'Danh mục học phần UTE') + ' · ' + escapeHtml(subject?.requirementLabel || '') + '</p></div><span class="ute-roadmap-status">Đã thiết kế lộ trình riêng</span></div>' +
-    '<div class="ute-roadmap-stats"><div><strong>' + escapeHtml(roadmap.duration) + '</strong><span>Thời lượng gợi ý</span></div><div><strong>' + Number(roadmap.sessionCount) + '</strong><span>Buổi học</span></div><div><strong>' + Number(roadmap.phaseCount) + '</strong><span>Chặng học</span></div></div>' +
+    '<div class="ute-roadmap-stats"><div><strong>' + escapeHtml(roadmap.duration) + '</strong><span>Thời lượng gợi ý</span></div><div><strong>' + Number(roadmap.sessionCount) + '</strong><span>Buổi có bài giảng</span></div><div><strong>' + Number(roadmap.exerciseCount || 0) + '</strong><span>Bài tập riêng</span></div></div>' +
     '<section class="ute-roadmap-overview"><h3>Mục tiêu đầu ra</h3><ul>' + roadmap.outcomes.map((item) => '<li>' + escapeHtml(item) + '</li>').join('') + '</ul><p><strong>Kiến thức nên có trước:</strong> ' + escapeHtml(roadmap.prerequisites) + '</p></section>' +
     '<div class="ute-roadmap-phases">' + roadmap.phases.map((phase) =>
       '<section class="ute-roadmap-phase"><div class="ute-roadmap-phase-head"><span>CHẶNG ' + String(phase.number).padStart(2, '0') + ' · ' + escapeHtml(phase.stage) + '</span><h3>' + escapeHtml(phase.title) + '</h3></div>' +
-      '<ol class="ute-roadmap-sessions">' + phase.sessions.map((session) =>
-        '<li><span class="ute-roadmap-session-number">BUỔI ' + String(session.number).padStart(2, '0') + '</span><div><strong>' + escapeHtml(session.title) + '</strong><p>' + escapeHtml(session.focus) + '</p></div></li>'
-      ).join('') + '</ol>' +
-      '<div class="ute-roadmap-practice"><div><strong>Bài thực hành của chặng</strong><p>' + escapeHtml(phase.practice) + '</p></div><div><strong>Sản phẩm cần hoàn thành</strong><p>' + escapeHtml(phase.deliverable) + '</p></div></div></section>'
+      '<div class="ute-roadmap-sessions">' + phase.sessions.map((session) =>
+        '<details class="ute-roadmap-lesson"><summary><span class="ute-roadmap-session-number">BUỔI ' + String(session.number).padStart(2, '0') + '</span><strong>' + escapeHtml(session.title) + '</strong><span class="ute-roadmap-lesson-meta">' + Number(session.durationMinutes || 45) + ' phút · ' + (session.exercises || []).length + ' bài tập</span></summary>' +
+        '<div class="ute-roadmap-lesson-content"><section class="ute-lesson-theory"><span class="ute-lesson-section-label">BÀI GIẢNG LÝ THUYẾT</span><h4>' + escapeHtml(session.theory?.title || session.title) + '</h4><p>' + escapeHtml(session.theory?.introduction || session.objective || '') + '</p>' +
+        '<div class="ute-lesson-concepts">' + (session.theory?.concepts || []).map((concept) => '<article><strong>' + escapeHtml(concept.heading) + '</strong><p>' + escapeHtml(concept.body) + '</p></article>').join('') + '</div>' +
+        '<div class="ute-lesson-example"><strong>VÍ DỤ HƯỚNG DẪN · ' + escapeHtml(session.theory?.workedExample?.title || '') + '</strong><p>' + escapeHtml(session.theory?.workedExample?.scenario || '') + '</p><ol>' + (session.theory?.workedExample?.steps || []).map((step) => '<li>' + escapeHtml(step) + '</li>').join('') + '</ol><p class="ute-lesson-conclusion">' + escapeHtml(session.theory?.workedExample?.conclusion || '') + '</p></div></section>' +
+        '<section class="ute-lesson-exercises"><span class="ute-lesson-section-label">BÀI TẬP RIÊNG CỦA BUỔI</span><div class="ute-lesson-exercise-grid">' + (session.exercises || []).map((exercise) =>
+          '<article class="ute-lesson-exercise"><div><span>BÀI ' + Number(exercise.number) + '</span><b>' + escapeHtml(exercise.level) + '</b></div><p>' + escapeHtml(exercise.prompt) + '</p><details class="ute-lesson-answer-guide"><summary>Tiêu chí tự kiểm tra</summary><p>' + escapeHtml(exercise.expectedOutput) + '</p></details></article>'
+        ).join('') + '</div></section>' +
+        '<section class="ute-lesson-selfcheck"><strong>CHECKLIST HOÀN THÀNH BUỔI HỌC</strong><ul>' + (session.selfCheck || []).map((item) => '<li>' + escapeHtml(item) + '</li>').join('') + '</ul></section>' +
+        '<aside class="ute-lesson-notice">' + escapeHtml(session.lessonNotice || '') + '</aside></div></details>'
+      ).join('') + '</div>' +
+      '<div class="ute-roadmap-practice"><div><strong>Bài thực hành tổng hợp của chặng</strong><p>' + escapeHtml(phase.practice) + '</p></div><div><strong>Sản phẩm cần hoàn thành</strong><p>' + escapeHtml(phase.deliverable) + '</p></div></div></section>'
     ).join('') + '</div>' +
     '<section class="ute-roadmap-capstone"><span>SẢN PHẨM TỔNG KẾT</span><h3>Capstone / Bài tổng hợp</h3><p>' + escapeHtml(roadmap.capstone) + '</p></section>' +
     '<section class="ute-roadmap-assessment"><h3>Cách tự đánh giá</h3><ul>' + roadmap.assessment.map((item) => '<li>' + escapeHtml(item) + '</li>').join('') + '</ul></section>' +
