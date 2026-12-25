@@ -1,4 +1,4 @@
-import { apiRequest, currentUser, escapeHtml, showAlert, showToast, logout } from './api.js';
+import { apiRequest, currentUser, escapeHtml, showAlert, showToast, logout } from './api.js?v=enrollment-fix-1';
 
 const alertBox = document.getElementById('careerAlert');
 const courseGrid = document.getElementById('courseGrid');
