@@ -6,3 +6,6 @@ npm-debug.log*
 .DS_Store
 coverage/
 apps/api/runtime-work/
+backups/
+*.archive.gz
+*.archive.gz.sha256
