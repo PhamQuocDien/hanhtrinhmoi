@@ -6,6 +6,7 @@ const rateLimit = require('express-rate-limit');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
 const { MongoClient, ObjectId } = require('mongodb');
+const crypto = require('crypto');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -41,6 +42,11 @@ function issueToken(user) {
 }
 function safeUser(user) {
   return { id: user._id.toString(), name: user.name, email: user.email };
+}
+function userIdForEmail(email) {
+  // Deterministic ObjectId: the built-in _id unique index enforces one account per normalized email
+  // without requiring the application DB user to have createIndex privileges.
+  return new ObjectId(crypto.createHash('sha256').update(email).digest().subarray(0, 12));
 }
 function auth(req, res, next) {
   const raw = req.headers.authorization || '';
@@ -92,12 +98,22 @@ app.post('/api/register', authLimiter, async (req, res, next) => {
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 160) return res.status(400).json({ error: 'Email không hợp lệ.' });
     if (password.length < 8 || password.length > 100) return res.status(400).json({ error: 'Mật khẩu phải từ 8 đến 100 ký tự.' });
     const passwordHash = await bcrypt.hash(password, 12);
-    const user = { name, email, passwordHash, createdAt: new Date() };
-    try { await users.insertOne(user); }
-    catch (e) { if (e.code === 11000) return res.status(409).json({ error: 'Email này đã được đăng ký.' }); throw e; }
-    const created = await users.findOne({ email });
-    await progress.insertOne({ userId: created._id, ...cleanState(), updatedAt: new Date() });
-    return res.status(201).json({ token: issueToken(created), user: safeUser(created) });
+    const userId = userIdForEmail(email);
+    const user = { _id: userId, name, email, passwordHash, createdAt: new Date() };
+    let created;
+    try {
+      created = await users.updateOne({ _id: userId }, { $setOnInsert: user }, { upsert: true });
+    } catch (e) {
+      if (e.code === 11000) return res.status(409).json({ error: 'Email này đã được đăng ký.' });
+      throw e;
+    }
+    if (!created.upsertedCount) return res.status(409).json({ error: 'Email này đã được đăng ký.' });
+    await progress.updateOne(
+      { _id: userId },
+      { $setOnInsert: { _id: userId, userId, ...cleanState(), updatedAt: new Date() } },
+      { upsert: true }
+    );
+    return res.status(201).json({ token: issueToken(user), user: safeUser(user) });
   } catch (e) { next(e); }
 });
 app.post('/api/login', authLimiter, async (req, res, next) => {
@@ -111,7 +127,7 @@ app.post('/api/login', authLimiter, async (req, res, next) => {
 });
 app.get('/api/progress', auth, async (req, res, next) => {
   try {
-    const doc = await progress.findOne({ userId: req.userId });
+    const doc = await progress.findOne({ _id: req.userId });
     return res.json(doc ? cleanState(doc) : cleanState());
   } catch (e) { next(e); }
 });
@@ -119,8 +135,8 @@ app.put('/api/progress', auth, async (req, res, next) => {
   try {
     const state = cleanState(req.body || {});
     await progress.updateOne(
-      { userId: req.userId },
-      { $set: { ...state, userId: req.userId, updatedAt: new Date() } },
+      { _id: req.userId },
+      { $set: { ...state, _id: req.userId, userId: req.userId, updatedAt: new Date() } },
       { upsert: true }
     );
     return res.json({ ok: true, attemptedCount: state.attemptedIds.length });
