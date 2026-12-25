@@ -10,7 +10,7 @@ on:
       - '.github/dependabot.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: stage1-dependency-security-${{ github.ref }}
@@ -60,6 +60,19 @@ jobs:
 
       - name: Automated regression tests
         run: npm test
+
+      - name: Commit regenerated lockfile to the trusted PR branch
+        if: success() && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package-lock.json
+          if ! git diff --cached --quiet; then
+            git commit -m "chore: refresh lockfile for Stage 1 security updates"
+            git push origin "HEAD:${GITHUB_HEAD_REF}"
+          fi
 
       - name: Upload security evidence
         if: always()
