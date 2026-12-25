@@ -17,6 +17,7 @@ const { runCode } = require('../services/code-runner.service');
 const { runLearningAgent } = require('../services/learning-agent.service');
 const { queueN8nEvent } = require('../services/n8n-events.service');
 const { buildCareerRecommendations } = require('../services/learning-recommendation.service');
+const { getCnxhkhV4Asset, getCnxhkhV4Status } = require('../services/cnxhkh-v4-assets');
 const { getSubscriptionForUser, planById, consumeAiRequest } = require('../services/subscription.service');
 const { rateLimit } = require('express-rate-limit');
 const router = express.Router();
@@ -68,6 +69,34 @@ router.get('/catalog', async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
+
+router.get('/cnxhkh-v4/status', (_req, res) => {
+  try {
+    res.json(getCnxhkhV4Status());
+  } catch (error) {
+    res.status(503).json({
+      available: false,
+      verified: false,
+      message: 'Bộ CNXHKH UTE Offline V4 chưa vượt qua kiểm tra toàn vẹn. Hãy thử lại sau khi gói dữ liệu được khôi phục.'
+    });
+  }
+});
+
+router.get('/cnxhkh-v4/:asset', (req, res) => {
+  const assetName = String(req.params.asset || '');
+  if (!['index.html', 'questions.js'].includes(assetName)) {
+    return res.status(404).json({ error: 'Không tìm thấy tài nguyên V4.' });
+  }
+  try {
+    const asset = getCnxhkhV4Asset(assetName);
+    if (!asset) return res.status(404).json({ error: 'Không tìm thấy tài nguyên V4.' });
+    res.set('Cache-Control', 'no-store');
+    res.type(assetName === 'index.html' ? 'html' : 'application/javascript');
+    return res.send(asset);
+  } catch {
+    return res.status(503).json({ error: 'Gói CNXHKH UTE Offline V4 chưa sẵn sàng.' });
+  }
+});
 
 router.get('/subjects', (req, res) => {
   res.json(uteSubjectDirectory.buildPublicDirectory(catalog));

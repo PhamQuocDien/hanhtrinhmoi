@@ -789,3 +789,133 @@ input[type=checkbox],input[type=radio]{accent-color:var(--htm-primary)}
   .ute-roadmap-lesson-content{padding:11px}
   .ute-lesson-concepts,.ute-lesson-exercise-grid{grid-template-columns:1fr}
 }
+
+
+/* CNXHKH UTE V4 entry and focused subject workspace */
+.ute-v4-card-entry,.ute-v4-featured-entry{
+  display:flex;align-items:center;gap:12px;width:100%;min-width:0;
+  padding:12px 14px;border:1px solid #cbdaf4;border-radius:13px;
+  background:linear-gradient(115deg,#f2f6ff 0%,#fbfdff 68%,#edf5ff 100%);
+  color:#203451;text-decoration:none;transition:border-color .16s,transform .16s,box-shadow .16s
+}
+.ute-v4-card-entry:hover,.ute-v4-featured-entry:hover{
+  border-color:#91afe8;transform:translateY(-1px);box-shadow:0 8px 20px rgba(39,75,135,.10)
+}
+.ute-v4-card-entry>span:nth-child(2),.ute-v4-featured-entry>span:nth-child(2){display:grid;gap:3px;min-width:0;flex:1}
+.ute-v4-card-entry strong,.ute-v4-featured-entry strong{font-size:11px;line-height:1.45;color:#213b63}
+.ute-v4-card-entry small,.ute-v4-featured-entry small{font-size:9px;line-height:1.4;color:#71829d}
+.ute-v4-card-entry>b,.ute-v4-featured-entry>b{color:#436db3;font-size:17px}
+.ute-v4-card-badge,.ute-v4-featured-mark{
+  flex:0 0 40px;width:40px;height:40px;display:grid;place-items:center;
+  border-radius:11px;background:#1e477f;color:#fff;font-size:13px;font-weight:900;letter-spacing:-.03em
+}
+.ute-v4-featured-entry{margin:2px 0 0;padding:15px 17px}
+.ute-v4-featured-mark{flex-basis:46px;width:46px;height:46px;font-size:15px}
+.ute-roadmap-dialog{
+  width:min(1080px,calc(100vw - 48px));max-width:none;
+  max-height:min(92vh,900px);height:auto;padding:0;overflow:hidden;
+  border:1px solid #dbe3ef;border-radius:22px;background:#f7f9fc;
+  box-shadow:0 28px 90px rgba(12,27,49,.28)
+}
+.ute-roadmap-dialog[open]{display:flex;flex-direction:column}
+.ute-roadmap-dialog-head{
+  position:relative;z-index:2;flex:0 0 auto;min-height:76px;
+  padding:18px 26px;border-bottom:1px solid #e2e8f0;background:#fff
+}
+.ute-roadmap-dialog-head h2{font-size:21px;line-height:1.25}
+.ute-roadmap-dialog-content{
+  flex:1 1 auto;min-height:0;max-height:none;overflow:auto;
+  padding:26px clamp(18px,3vw,34px);overscroll-behavior:contain
+}
+.ute-roadmap-dialog-footer{
+  position:relative;z-index:2;flex:0 0 auto;
+  padding:12px 22px;border-top:1px solid #e2e8f0;background:#fff
+}
+.ute-roadmap-body{gap:20px}
+.ute-roadmap-kicker{font-size:10px}
+.ute-roadmap-title-row h2{font-size:clamp(25px,3vw,34px)}
+.ute-roadmap-title-row p{font-size:13px;line-height:1.5}
+.ute-roadmap-stats>div{padding:16px 18px}
+.ute-roadmap-stats strong{font-size:20px}
+.ute-roadmap-stats span{font-size:11px}
+.ute-roadmap-overview,.ute-roadmap-assessment{padding:20px 22px}
+.ute-roadmap-overview h3,.ute-roadmap-assessment h3{font-size:17px}
+.ute-roadmap-overview li,.ute-roadmap-assessment li,
+.ute-roadmap-overview>p{font-size:13px;line-height:1.7}
+.ute-roadmap-phase{padding:20px}
+.ute-roadmap-phase-head>span{font-size:10px}
+.ute-roadmap-phase-head h3{font-size:18px}
+.ute-roadmap-lesson>summary{gap:12px;padding:15px 16px}
+.ute-roadmap-lesson>summary strong{font-size:13px}
+.ute-roadmap-lesson-meta{font-size:11px}
+.ute-roadmap-lesson-content{gap:18px;padding:19px}
+.ute-lesson-theory p,.ute-lesson-exercise p,.ute-lesson-selfcheck li{font-size:13px;line-height:1.7}
+.ute-lesson-section-label{font-size:10px}
+.ute-lesson-concepts{gap:10px}
+.ute-lesson-concepts article{padding:14px}
+.ute-lesson-concepts article strong{font-size:13px}
+.ute-lesson-concepts article p{font-size:12px;line-height:1.65}
+.ute-lesson-example,.ute-lesson-exercise{padding:15px}
+.ute-lesson-example p,.ute-lesson-example li{font-size:12px;line-height:1.65}
+.ute-lesson-exercise-grid{gap:10px}
+.ute-lesson-exercise>div{font-size:10px}
+.ute-roadmap-practice{gap:12px}
+.ute-roadmap-practice>div{padding:14px}
+.ute-roadmap-practice strong{font-size:12px}
+.ute-roadmap-practice p,.ute-roadmap-capstone p,.ute-roadmap-advice,.ute-roadmap-notice{font-size:12px;line-height:1.7}
+.cnxhkh-v4-page{min-height:100vh;background:#f3f6fb;color:#1d2e47}
+.cnxhkh-v4-shell{width:min(1440px,calc(100% - 48px));margin:0 auto;padding:28px 0 54px}
+.cnxhkh-v4-breadcrumb{display:flex;gap:9px;align-items:center;margin:0 0 17px;color:#7b899f;font-size:12px}
+.cnxhkh-v4-breadcrumb a{color:#476a9e;text-decoration:none}
+.cnxhkh-v4-hero{
+  display:flex;align-items:flex-start;justify-content:space-between;gap:24px;
+  padding:26px 30px;margin-bottom:18px;border:1px solid #dfe6f0;border-radius:19px;
+  background:#fff;box-shadow:0 10px 28px rgba(25,44,72,.05)
+}
+.cnxhkh-v4-kicker{font-size:10px;font-weight:900;letter-spacing:.14em;color:#6d83a4}
+.cnxhkh-v4-hero h1{margin:7px 0 8px;font-size:clamp(27px,3vw,38px);letter-spacing:-.055em;line-height:1.14}
+.cnxhkh-v4-hero p{max-width:750px;margin:0;color:#65758e;font-size:14px;line-height:1.7}
+.cnxhkh-v4-hero-actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:18px}
+.cnxhkh-v4-source-card{
+  flex:0 0 190px;display:grid;gap:7px;padding:18px;border:1px solid #dce6f5;
+  border-radius:15px;background:#f5f8fd
+}
+.cnxhkh-v4-source-card strong{font-size:28px;letter-spacing:-.06em;color:#234a7f}
+.cnxhkh-v4-source-card span{font-size:11px;font-weight:800;color:#344d72}
+.cnxhkh-v4-source-card small{font-size:10px;line-height:1.5;color:#7c8ba3}
+.cnxhkh-v4-workspace{overflow:hidden;border:1px solid #dce4ef;border-radius:19px;background:#fff;box-shadow:0 12px 32px rgba(25,44,72,.06)}
+.cnxhkh-v4-workspace-head{
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  padding:16px 20px;border-bottom:1px solid #e5ebf3
+}
+.cnxhkh-v4-workspace-head h2{margin:0;font-size:16px;letter-spacing:-.03em}
+.cnxhkh-v4-workspace-head p{margin:4px 0 0;color:#8190a5;font-size:11px}
+.cnxhkh-v4-workspace-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.cnxhkh-v4-status{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border-radius:999px;background:#f1f4f8;color:#64738a;font-size:10px;font-weight:800}
+.cnxhkh-v4-status.is-ready{background:#e9f6ef;color:#23764e}
+.cnxhkh-v4-status.is-error{background:#fff0ed;color:#a34332}
+.cnxhkh-v4-frame{display:block;width:100%;height:min(78vh,940px);min-height:620px;border:0;background:#fff}
+.cnxhkh-v4-error{margin:20px;padding:18px;border:1px solid #f0d5ce;border-radius:13px;background:#fff7f5;color:#8d4034;font-size:13px;line-height:1.7}
+.cnxhkh-v4-footnote{margin:13px 2px 0;color:#8090a6;font-size:11px;line-height:1.6}
+@media(max-width:760px){
+  .ute-roadmap-dialog{width:calc(100vw - 16px);max-height:94vh;border-radius:16px}
+  .ute-roadmap-dialog-content{padding:16px}
+  .ute-roadmap-dialog-head{min-height:64px;padding:14px 16px}
+  .ute-roadmap-dialog-head h2{font-size:18px}
+  .ute-roadmap-dialog-footer{padding:10px 14px}
+  .ute-roadmap-stats{gap:7px}
+  .ute-roadmap-stats>div{padding:11px}
+  .ute-roadmap-stats strong{font-size:16px}
+  .ute-roadmap-title-row{display:grid}
+  .ute-roadmap-title-row h2{font-size:24px}
+  .ute-roadmap-lesson>summary{align-items:flex-start;flex-wrap:wrap}
+  .ute-roadmap-lesson>summary strong{flex-basis:calc(100% - 90px)}
+  .ute-roadmap-lesson-meta{margin-left:66px}
+  .ute-v4-featured-entry{padding:12px}
+  .cnxhkh-v4-shell{width:min(100% - 24px,720px);padding:18px 0 32px}
+  .cnxhkh-v4-hero{display:grid;padding:20px;gap:16px}
+  .cnxhkh-v4-source-card{grid-template-columns:auto 1fr;align-items:center;flex-basis:auto}
+  .cnxhkh-v4-source-card strong{grid-row:span 2}
+  .cnxhkh-v4-workspace-head{align-items:flex-start;flex-direction:column}
+  .cnxhkh-v4-frame{height:76vh;min-height:520px}
+}
