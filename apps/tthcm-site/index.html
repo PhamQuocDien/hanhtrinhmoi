@@ -1,0 +1,168 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14263f">
+  <meta name="description" content="Không gian học tập và luyện thi độc lập môn Tư tưởng Hồ Chí Minh HCMUTE, đầy đủ 6 chương.">
+  <title>Tư tưởng Hồ Chí Minh · HCMUTE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#overview" aria-label="Trang tổng quan">
+      <span class="brand-mark">TTH</span>
+      <span class="brand-copy"><strong>HCMUTE</strong><small>KHÔNG GIAN HỌC TẬP</small></span>
+    </a>
+    <div class="side-label">KHÓA HỌC</div>
+    <nav class="main-nav" aria-label="Điều hướng chính">
+      <button class="nav-item active" data-page="overview"><span class="nav-ico">⌂</span>Tổng quan</button>
+      <button class="nav-item" data-page="chapters"><span class="nav-ico">▤</span>Nội dung 6 chương</button>
+      <button class="nav-item" data-page="bank"><span class="nav-ico">▦</span>Ngân hàng câu hỏi</button>
+      <button class="nav-item" data-page="practice"><span class="nav-ico">✎</span>Luyện tập theo chương</button>
+      <button class="nav-item" data-page="exam"><span class="nav-ico">◷</span>Thi thử cuối kỳ</button>
+      <button class="nav-item" data-page="results"><span class="nav-ico">▥</span>Kết quả & lịch sử</button>
+    </nav>
+    <div class="sidebar-bottom">
+      <div class="course-chip"><span class="status-dot"></span><span><strong>Đang học</strong><small>6 chương · HCMUTE</small></span></div>
+      <div class="sidebar-note">Phiên bản độc lập<br>Không gian Tư tưởng Hồ Chí Minh</div>
+    </div>
+  </aside>
+
+  <main class="main-area">
+    <header class="topbar">
+      <div class="breadcrumbs"><span>Học phần</span><b>/</b><strong id="crumb-current">Tổng quan</strong></div>
+      <div class="top-actions">
+        <span class="local-badge"><i></i>Lưu trên thiết bị</span>
+        <button class="avatar" id="reset-progress" title="Xóa tiến độ trên thiết bị">SV</button>
+      </div>
+    </header>
+
+    <section class="page active" id="page-overview">
+      <div class="welcome-row">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span>HỌC PHẦN LÝ LUẬN CHÍNH TRỊ · HCMUTE</div>
+          <h1>Tư tưởng<br><em>Hồ Chí Minh</em></h1>
+          <p class="welcome-sub">Hệ thống học tập và luyện thi độc lập · Đầy đủ 6 chương</p>
+          <div class="welcome-actions">
+            <button class="btn btn-primary" data-goto="chapters">Khám phá nội dung <span>→</span></button>
+            <button class="btn btn-ghost" data-goto="exam">Vào phòng thi thử</button>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="hero-sun"></div>
+          <div class="hero-ring ring-one"></div><div class="hero-ring ring-two"></div>
+          <div class="hero-column"></div>
+          <div class="hero-caption"><span>HỌC TẬP</span><b>HIỂU · NHỚ · VẬN DỤNG</b></div>
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <article class="stat-card"><div class="stat-icon navy">▤</div><div><span>Chương học</span><strong>06</strong><small>Toàn bộ học phần</small></div></article>
+        <article class="stat-card"><div class="stat-icon red">✎</div><div><span>Câu hỏi hiện có</span><strong id="stat-questions">80</strong><small>Ngân hàng nền tảng</small></div></article>
+        <article class="stat-card"><div class="stat-icon gold">◷</div><div><span>Bài thi đã hoàn thành</span><strong id="stat-exams">0</strong><small>Lịch sử trên thiết bị</small></div></article>
+        <article class="stat-card"><div class="stat-icon green">✓</div><div><span>Điểm thi gần nhất</span><strong id="stat-score">—</strong><small id="stat-score-note">Chưa có bài thi</small></div></article>
+      </div>
+
+      <div class="section-heading">
+        <div><div class="eyebrow muted-eyebrow">LỘ TRÌNH HỌC TẬP</div><h2>Hành trình 6 chương</h2></div>
+        <button class="text-link" data-goto="chapters">Xem toàn bộ <span>→</span></button>
+      </div>
+      <div class="chapter-grid compact" id="overview-chapters"></div>
+
+      <div class="bottom-grid">
+        <section class="panel progress-panel">
+          <div class="panel-title"><div><div class="eyebrow muted-eyebrow">TIẾN ĐỘ CỦA BẠN</div><h3>Tổng quan học tập</h3></div><span class="percent-label" id="overall-percent">0%</span></div>
+          <div class="progress-track"><i id="overall-progress"></i></div>
+          <p class="muted" id="overall-progress-text">Bắt đầu luyện tập để ghi nhận tiến độ của từng chương.</p>
+          <div class="mini-progress-list" id="mini-progress"></div>
+        </section>
+        <section class="panel exam-panel">
+          <div class="eyebrow muted-eyebrow">SẴN SÀNG KIỂM TRA?</div>
+          <h3>Phòng thi thử<br>cuối kỳ</h3>
+          <p>40 câu hỏi · 50 phút · 10 mức độ đề. Câu hỏi và phương án được xáo trộn ở mỗi lượt thi.</p>
+          <div class="exam-panel-meta"><span>6 chương</span><span>Level 1–10</span><span>10 điểm</span></div>
+          <button class="btn btn-primary full" data-goto="exam">Thi thử ngay <span>→</span></button>
+        </section>
+      </div>
+      <div class="source-note"><strong>Phạm vi học phần:</strong> Tư tưởng Hồ Chí Minh HCMUTE · 6 chương. Dữ liệu học tập của bạn được lưu trong trình duyệt trên thiết bị này.</div>
+    </section>
+
+    <section class="page" id="page-chapters">
+      <div class="page-heading"><div class="eyebrow muted-eyebrow">NỘI DUNG HỌC PHẦN</div><h1>Chương trình học</h1><p>Chọn một chương để xem các mạch kiến thức trọng tâm và bắt đầu luyện tập.</p></div>
+      <div class="chapter-grid" id="all-chapters"></div>
+    </section>
+
+    <section class="page" id="page-bank">
+      <div class="page-heading"><div class="eyebrow muted-eyebrow">NGÂN HÀNG HỌC TẬP</div><h1>Ngân hàng câu hỏi</h1><p>Tìm kiếm và lọc câu hỏi theo chương, mức độ nhận thức và nội dung.</p></div>
+      <div class="panel bank-toolbar">
+        <label class="search-box"><span>⌕</span><input id="bank-search" type="search" placeholder="Tìm nội dung câu hỏi, từ khóa..."></label>
+        <select id="bank-chapter" aria-label="Lọc theo chương"><option value="">Tất cả chương</option></select>
+        <select id="bank-level" aria-label="Lọc theo Level"><option value="">Tất cả Level</option></select>
+        <span class="result-count" id="bank-count">80 câu hỏi</span>
+      </div>
+      <div class="bank-list" id="bank-list"></div>
+      <div class="pagination"><button class="btn btn-ghost" id="bank-prev">← Trước</button><span id="bank-page">1 / 1</span><button class="btn btn-ghost" id="bank-next">Sau →</button></div>
+      <div class="source-note warning-note">Đáp án trong ngân hàng 80 câu là đáp án tham khảo ban đầu được đối chiếu từ kiến thức học phần; chưa được xác minh độc lập toàn bộ. Vui lòng đối chiếu với bài giảng HCMUTE khi cần xác nhận đáp án.</div>
+    </section>
+
+    <section class="page" id="page-practice">
+      <div class="page-heading"><div class="eyebrow muted-eyebrow">LUYỆN TẬP CÁ NHÂN</div><h1>Luyện tập theo chương</h1><p>Ôn tập từng phần kiến thức theo thứ tự 6 chương, có chấm ngay và giải thích đáp án tham khảo.</p></div>
+      <div class="practice-layout">
+        <div class="panel practice-config">
+          <h3>Cấu hình lượt luyện tập</h3>
+          <div class="form-field"><label for="practice-chapter">Chọn chương</label><select id="practice-chapter"></select></div>
+          <div class="form-field"><label for="practice-count">Số câu trong lượt</label><select id="practice-count"><option value="5">5 câu</option><option value="10" selected>10 câu</option><option value="all">Toàn bộ câu hỏi của chương</option></select></div>
+          <div class="form-field"><label for="practice-level">Độ khó câu hỏi</label><select id="practice-level"><option value="">Tất cả Level</option></select></div>
+          <div class="notice">Mỗi lượt sẽ trộn thứ tự câu hỏi và phương án A/B/C/D. Sau khi chọn, hệ thống hiển thị đáp án tham khảo để bạn tự đối chiếu kiến thức.</div>
+          <button class="btn btn-primary full" id="practice-start">Bắt đầu luyện tập <span>→</span></button>
+        </div>
+        <div class="panel chapter-summary" id="practice-chapter-summary"></div>
+      </div>
+      <div class="quiz-wrap hidden" id="practice-quiz"></div>
+    </section>
+
+    <section class="page" id="page-exam">
+      <div class="page-heading"><div class="eyebrow muted-eyebrow">KIỂM TRA TỔNG HỢP</div><h1>Thi thử cuối kỳ</h1><p>Đề thi tổng hợp 6 chương. Tên chương không hiển thị trong lúc làm bài.</p></div>
+      <div id="exam-setup" class="exam-setup-grid">
+        <div class="panel exam-setup-main">
+          <div class="exam-emblem">TTHCM <span>HCMUTE</span></div>
+          <h2>Đề thi thử<br>cuối kỳ</h2>
+          <p>Đề thi trộn câu hỏi từ cả 6 chương. Thứ tự câu và thứ tự đáp án được xáo trộn độc lập ở mỗi lượt.</p>
+          <div class="exam-specs"><div><b>40</b><span>Câu hỏi</span></div><div><b>50'</b><span>Thời gian</span></div><div><b>10</b><span>Điểm tối đa</span></div></div>
+          <div class="form-field"><label for="exam-level">Mức độ đề thi</label><select id="exam-level"><option value="1">Level 1/10 · Cơ bản</option><option value="2">Level 2/10</option><option value="3">Level 3/10</option><option value="4">Level 4/10</option><option value="5" selected>Level 5/10 · Trung bình</option><option value="6">Level 6/10</option><option value="7">Level 7/10</option><option value="8">Level 8/10</option><option value="9">Level 9/10</option><option value="10">Level 10/10 · Thử thách</option></select></div>
+          <button class="btn btn-primary full" id="exam-start">Bắt đầu làm bài <span>→</span></button>
+          <p class="tiny-note">Bài làm và thời gian được lưu trên thiết bị. Khi hết giờ, hệ thống tự động nộp bài.</p>
+        </div>
+        <div class="panel exam-rules">
+          <div class="eyebrow muted-eyebrow">THÔNG TIN BÀI THI</div><h3>Quy tắc làm bài</h3>
+          <div class="rule-row"><span class="rule-number">01</span><div><strong>Phạm vi kiến thức</strong><p>Tổng hợp 6 chương của học phần Tư tưởng Hồ Chí Minh.</p></div></div>
+          <div class="rule-row"><span class="rule-number">02</span><div><strong>Độ khó</strong><p>Mỗi câu có Level riêng từ 1–20. Level đề từ 1–10 điều chỉnh tỷ trọng câu dễ, trung bình và khó.</p></div></div>
+          <div class="rule-row"><span class="rule-number">03</span><div><strong>Trong khi thi</strong><p>Chỉ hiển thị số câu và Level câu hỏi. Không hiển thị tên chương hoặc đáp án đúng.</p></div></div>
+          <div class="rule-row"><span class="rule-number">04</span><div><strong>Sau khi nộp</strong><p>Hiện điểm, số câu đúng/sai, phân tích theo chương, Level và danh sách câu cần xem lại.</p></div></div>
+          <div class="notice warning-note">Ngân hàng nền tảng hiện có 80 câu. Đề có thể lặp lại một số câu giữa các lượt thi khác nhau; trong cùng một đề, câu hỏi không lặp.</div>
+        </div>
+      </div>
+      <div class="exam-stage hidden" id="exam-stage"></div>
+      <div class="exam-result hidden" id="exam-result"></div>
+    </section>
+
+    <section class="page" id="page-results">
+      <div class="page-heading"><div class="eyebrow muted-eyebrow">THEO DÕI KẾT QUẢ</div><h1>Kết quả & lịch sử</h1><p>Xem lại kết quả thi thử, điểm theo chương và các nội dung cần luyện tập thêm.</p></div>
+      <div id="results-summary" class="stats-grid results-stats"></div>
+      <div class="panel history-panel"><div class="panel-title"><h3>Lịch sử bài thi</h3><span id="history-count" class="muted">0 bài thi</span></div><div id="history-list" class="history-list"></div></div>
+      <div class="panel review-panel"><div class="panel-title"><h3>Chương cần cải thiện</h3><span class="muted">Dựa trên các bài thi đã lưu</span></div><div id="weak-chapters"></div></div>
+    </section>
+
+    <footer class="footer"><span>TƯ TƯỞNG HỒ CHÍ MINH · HCMUTE</span><span>Không gian học tập cá nhân · 6 chương</span></footer>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal-backdrop hidden" id="modal"><div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="modal-title"><button class="modal-close" id="modal-close">×</button><div id="modal-content"></div></div></div>
+<script src="./app.js" defer></script>
+</body></html>
