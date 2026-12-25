@@ -32,8 +32,10 @@ test('static HTML responses cannot keep an old career page for an hour', () => {
   assert.match(server, /setHeaders\(res, filePath\)/);
   assert.match(server, /no-cache, no-store, must-revalidate/);
 });
-test('health endpoint reports V8.2.0, HTM ML, Agent and optional n8n capability', () => {
-  assert.match(server, /version:\s*'8\.3\.0'/);
+test('health endpoints expose the canonical release metadata, HTM ML, Agent and optional n8n capability', () => {
+  assert.match(server, /version:\s*release\.version/);
+  assert.match(server, /commit:\s*release\.commit/);
+  assert.match(server, /\/api\/health\/ready/);
   assert.match(server, /learningML:\s*'htm-mastery-predictor-v1'/);
   assert.match(server, /aiAgent:\s*'htm-learning-agent-v3'/);
   assert.match(server, /n8n:\s*getN8nStatus\(\)\.enabled/);
