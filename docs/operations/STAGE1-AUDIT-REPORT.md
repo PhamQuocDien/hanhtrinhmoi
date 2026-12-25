@@ -20,7 +20,7 @@ Stage 1 is **not yet 100% complete**. Code, dependency and CI work is complete a
 | Dependency security | 0 vulnerabilities reported by final npm audit |
 | Lockfile / clean install | Committed lockfile; npm ci passes |
 | Node.js / npm | Node 26.15.1 + npm 11.21.3 pinned and enforced |
-| GitHub Actions | Node 26 app runtime, security gate, 165 regression tests pass |
+| GitHub Actions | Node 26 app runtime, security gate, 168 regression tests pass |
 | Release metadata | Single package version source and validated deployment SHA |
 | Structured logs / health endpoints | Implemented and tested in PR; not yet deployed |
 | Backup / restore tooling | Encrypted and guarded scripts implemented; not executed |
@@ -62,6 +62,14 @@ The first dependency audit was performed on Node.js 26 after generating a diagno
 | `connect-mongo` | 5.1.0 | Critical package-level finding through MongoDB driver |
 | `mongoose` | 8.24.15 | Critical package-level finding through nested MongoDB driver |
 | `mongodb` root | 6.22.0 | Critical package-level finding; nested Mongoose driver was 6.20.0 |
+| `multer` | 1.4.5-lts.2 | Deprecated 1.x line; affected by upstream High DoS advisories for multipart field names/nesting |
+
+A second check beyond npm audit found that Multer 1.x was deprecated and covered by upstream security advisories even though npm audit did not count it in the earlier report. The current admin upload uses one synchronous fileFilter, a single DOCX file and admin-only authorization; the upload middleware was still upgraded to the current patched Multer line and its multipart limits were tightened.
+
+Multer advisories relevant to the old 1.4.5-lts.2 package included:
+- `GHSA-wc9g-mqfw-jrwm` (High): crafted multipart field names can crash the process; versions `<2.3.0` affected, fixed in `2.3.0`.
+- `GHSA-72gw-mp4g-v24j` (High): deeply nested multipart field names; versions `>=1.0.0, <2.2.0` affected, fixed in `2.2.0`.
+- `GHSA-q7qp-rjg7-q26m` (High): asynchronous fileFilter teardown race in versions `>=2.0.0, <2.5.0`; current application used a synchronous filter, but upgrading to `2.5.0` includes the fix.
 
 The MongoDB driver advisory paths included:
 
@@ -71,13 +79,14 @@ The MongoDB driver advisory paths included:
 
 ### After
 
-The PR pins a single, consistent MongoDB driver line:
+The PR pins a single, consistent MongoDB driver line and a patched upload middleware:
 
 | Package | Exact PR version |
 |---|---:|
 | `connect-mongo` | 6.0.0 |
 | `mongoose` | 9.13.6 |
 | `mongodb` | 7.9.1 |
+| `multer` | 2.5.0 |
 
 - `package-lock.json` is committed (lockfileVersion 3).
 - Lockfile inspection confirms no separate nested `mongoose/node_modules/mongodb` driver remains.
@@ -114,12 +123,12 @@ Each workflow uses Node.js from `.node-version`, verifies the exact runtime/npm 
 
 Action versions were updated to current Node 24-compatible major lines (`actions/checkout@v7`, `actions/setup-node@v7`, `actions/upload-artifact@v7`). Dependabot now checks both npm dependencies and GitHub Actions weekly.
 
-**Final run evidence for PR head `2945a1593f1ca9adceaf691b1b8fd9ab561cdf78`:**
+**Latest dependency regeneration evidence for the Multer 2.5.0 change:**
 
 - HTM CI: success.
 - Validate Hanh Trinh Moi: success.
 - Stage 1 - Dependency security: success.
-- Automated regression tests: **165 passed, 0 failed**.
+- Automated regression tests: **168 passed, 0 failed**.
 - Final npm audit: **0 vulnerabilities at all severity levels**.
 - Node 20 GitHub Action deprecation warnings in the previous workflow were not present in the final run.
 
@@ -180,7 +189,7 @@ The current last-known-good deploy is `dep-dcmuhhtckfvc73897an0`. A production r
 | 4 | Clean `npm ci` installation | Pass in CI; Render setting still needs update |
 | 5 | Node.js runtime aligned | Pass (26.15.1) |
 | 6 | Security scan in CI | Pass; 0 all severities |
-| 7 | Automated tests | Pass; 165/165 |
+| 7 | Automated tests | Pass; 168/168 |
 | 8 | Real production backup retained offsite | Not done |
 | 9 | Restore validated in an isolated target | Not done |
 | 10 | Application monitoring code | Implemented in PR; not deployed |
