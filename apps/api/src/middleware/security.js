@@ -23,14 +23,14 @@ function csrfProtection(req, res, next) {
 }
 
 function requireAuth(req, res, next) {
-  if (!req.session?.user) return res.status(401).json({ error: 'Vui lòng đăng nhập để tiếp tục.' });
+  if (!req.session?.user) return res.status(401).json({ error: 'Vui lòng đăng nhập để tiếp tục.', errorCode: 'AUTH_REQUIRED' });
   return next();
 }
 
 function requireLearner(req, res, next) {
-  if (!req.session?.user) return res.status(401).json({ error: 'Vui lòng đăng nhập để tiếp tục.' });
+  if (!req.session?.user) return res.status(401).json({ error: 'Vui lòng đăng nhập để tiếp tục.', errorCode: 'AUTH_REQUIRED' });
   if (!['student', 'university_student'].includes(req.session.user.role)) {
-    return res.status(403).json({ error: 'Khảo sát đầu vào dành cho học sinh và sinh viên.' });
+    return res.status(403).json({ error: 'Chức năng học tập này dành cho tài khoản học sinh/sinh viên.', errorCode: 'LEARNER_ROLE_REQUIRED' });
   }
   return next();
 }
