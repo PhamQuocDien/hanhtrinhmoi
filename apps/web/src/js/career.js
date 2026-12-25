@@ -36,9 +36,13 @@ function renderGroups() {
 function renderSubjectRoadmap(roadmap) {
   const subject = subjectDirectoryData?.groups.flatMap((group) => group.subjects).find((item) => item.id === roadmap.subjectId);
   const group = subjectDirectoryData?.groups.find((item) => item.subjects.some((entry) => entry.id === roadmap.subjectId));
+  const v4Entry = roadmap.subjectId === 'scientific-socialism'
+    ? '<a class="ute-v4-featured-entry" href="/cnxhkh-v4.html"><span class="ute-v4-featured-mark">V4</span><span><strong>Mở bộ luyện tập CNXHKH UTE Offline V4</strong><small>Bộ câu hỏi gốc · Mở trong không gian học riêng</small></span><b aria-hidden="true">↗</b></a>'
+    : '';
   return '<div class="ute-roadmap-body">' +
     '<div class="ute-roadmap-kicker">UTE SUBJECT ROADMAP · LỘ TRÌNH TỰ HỌC</div>' +
     '<div class="ute-roadmap-title-row"><div><h2>' + escapeHtml(roadmap.title) + '</h2><p>' + escapeHtml(group?.title || 'Danh mục học phần UTE') + ' · ' + escapeHtml(subject?.requirementLabel || '') + '</p></div><span class="ute-roadmap-status">Đã thiết kế lộ trình riêng</span></div>' +
+    v4Entry +
     '<div class="ute-roadmap-stats"><div><strong>' + escapeHtml(roadmap.duration) + '</strong><span>Thời lượng gợi ý</span></div><div><strong>' + Number(roadmap.sessionCount) + '</strong><span>Buổi có bài giảng</span></div><div><strong>' + Number(roadmap.exerciseCount || 0) + '</strong><span>Bài tập riêng</span></div></div>' +
     '<section class="ute-roadmap-overview"><h3>Mục tiêu đầu ra</h3><ul>' + roadmap.outcomes.map((item) => '<li>' + escapeHtml(item) + '</li>').join('') + '</ul><p><strong>Kiến thức nên có trước:</strong> ' + escapeHtml(roadmap.prerequisites) + '</p></section>' +
     '<div class="ute-roadmap-phases">' + roadmap.phases.map((phase) =>
@@ -103,7 +107,10 @@ function renderSubjectDirectory() {
         ).join('');
         const availabilityClass = item.availability === 'related' ? 'has-related-course' : item.availability === 'tool' ? 'has-practice-tool' : 'planned-subject';
         const roadmapButton = '<button type="button" class="ute-subject-roadmap-button" data-subject-roadmap="' + escapeHtml(item.id) + '">Xem lộ trình riêng <span aria-hidden="true">↗</span></button>';
-        const resources = '<div class="ute-subject-resources">' + roadmapButton + related + tools + '</div>';
+        const v4Entry = item.id === 'scientific-socialism'
+          ? '<a class="ute-v4-card-entry" href="/cnxhkh-v4.html"><span class="ute-v4-card-badge">V4</span><span><strong>Mở bộ luyện tập Offline V4</strong><small>CNXHKH UTE · Bộ câu hỏi gốc</small></span><b aria-hidden="true">↗</b></a>'
+          : '';
+        const resources = '<div class="ute-subject-resources">' + roadmapButton + v4Entry + related + tools + '</div>';
         return '<article class="ute-subject-card">' +
           '<div class="ute-subject-card-top"><span class="ute-subject-requirement">' + escapeHtml(item.requirementLabel) + '</span>' +
           '<span class="ute-subject-availability ' + availabilityClass + '">' + escapeHtml(item.availabilityLabel) + '</span></div>' +

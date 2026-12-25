@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f3f6fb">
+  <title>CNXHKH UTE Offline V4 — Hành Trình Mới</title>
+  <link rel="stylesheet" href="/src/css/main.css">
+  <link rel="stylesheet" href="/src/css/product-ui.css?v=8.4.0">
+  <link rel="stylesheet" href="/src/css/core-ui.css?v=9.4.0">
+  <script type="module" src="/src/js/cnxhkh-v4.js?v=1.0.0"></script>
+</head>
+<body class="cnxhkh-v4-page">
+  <header class="app-header">
+    <a class="brand app-brand" href="/" aria-label="Hành Trình Mới">
+      <span class="brand-mark">H<span>.</span></span>
+      <span class="brand-name">hành trình <strong>mới</strong></span>
+    </a>
+    <nav class="app-nav" aria-label="Điều hướng chính">
+      <a href="/dashboard.html">Tổng quan</a>
+      <a href="/learning.html">Phổ thông</a>
+      <a class="active" href="/career.html#uteSubjectDirectory">Học phần UTE</a>
+    </nav>
+    <div class="app-header-actions">
+      <a class="app-login-link" href="/career.html#uteSubjectDirectory">Quay lại danh mục</a>
+    </div>
+  </header>
+
+  <main class="cnxhkh-v4-shell">
+    <nav class="cnxhkh-v4-breadcrumb" aria-label="Breadcrumb">
+      <a href="/career.html#uteSubjectDirectory">Danh mục học phần UTE</a>
+      <span aria-hidden="true">/</span>
+      <span>Chủ nghĩa xã hội khoa học</span>
+    </nav>
+
+    <section class="cnxhkh-v4-hero">
+      <div>
+        <div class="cnxhkh-v4-kicker">HỌC PHẦN LÝ LUẬN CHÍNH TRỊ · UTE</div>
+        <h1>Chủ nghĩa xã hội khoa học</h1>
+        <p>Không gian luyện tập sử dụng nguyên bản bộ CNXHKH UTE Offline V4. Nội dung gốc được giữ nguyên; Hành Trình Mới chỉ cung cấp khung truy cập và điều hướng.</p>
+        <div class="cnxhkh-v4-hero-actions">
+          <a class="button button-quiet" href="/career.html#uteSubjectDirectory">← Danh mục học phần</a>
+          <button class="button button-primary" id="cnxhkhV4Reload" type="button">Tải lại bộ luyện tập</button>
+        </div>
+      </div>
+      <aside class="cnxhkh-v4-source-card">
+        <strong>V4</strong>
+        <span>CNXHKH UTE Offline</span>
+        <small>Gói dữ liệu gốc · Kiểm tra toàn vẹn trước khi mở</small>
+      </aside>
+    </section>
+
+    <section class="cnxhkh-v4-workspace" aria-labelledby="cnxhkhV4WorkspaceTitle">
+      <header class="cnxhkh-v4-workspace-head">
+        <div>
+          <h2 id="cnxhkhV4WorkspaceTitle">Không gian luyện tập</h2>
+          <p>Trang câu hỏi gốc được hiển thị bên dưới.</p>
+        </div>
+        <div class="cnxhkh-v4-workspace-actions">
+          <span id="cnxhkhV4Status" class="cnxhkh-v4-status" role="status">Đang kiểm tra dữ liệu V4…</span>
+          <a id="cnxhkhV4OpenOriginal" class="button button-quiet" href="/api/career/cnxhkh-v4/index.html" target="_blank" rel="noopener" hidden>Mở trang gốc ↗</a>
+        </div>
+      </header>
+      <div id="cnxhkhV4Error" class="cnxhkh-v4-error" role="alert" hidden></div>
+      <iframe id="cnxhkhV4Frame" class="cnxhkh-v4-frame" title="Bộ luyện tập CNXHKH UTE Offline V4" hidden></iframe>
+    </section>
+
+    <p class="cnxhkh-v4-footnote">Nguồn dữ liệu: CNXHKH_UTE_Offline_1000_Cau_V4(1).zip. Bản gốc chỉ được mở khi hai tài nguyên bên trong vượt qua checksum SHA-256 khai báo.</p>
+  </main>
+</body>
+</html>
