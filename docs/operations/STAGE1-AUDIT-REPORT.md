@@ -4,7 +4,7 @@
 **Repository:** `PhamQuocDien/hanhtrinhmoi`  
 **Pull request:** [#14 — Stage 1 platform stability](https://github.com/PhamQuocDien/hanhtrinhmoi/pull/14)  
 **Branch:** `hardening/stage1-platform-stability`  
-**Audited PR head:** `2945a1593f1ca9adceaf691b1b8fd9ab561cdf78`  
+**Audited PR head at the time of the final report commit:** `e59558b12434129447865cc32893e17349fe3c37`  
 **Production commit at audit time:** `68f8b959815351d4ccce532dd899b3100e66ffc2`  
 **Production deploy:** `dep-dcmuhhtckfvc73897an0` — Live
 
