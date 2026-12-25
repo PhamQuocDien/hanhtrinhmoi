@@ -17,6 +17,7 @@ const { runCode } = require('../services/code-runner.service');
 const { runLearningAgent } = require('../services/learning-agent.service');
 const { queueN8nEvent } = require('../services/n8n-events.service');
 const { buildCareerRecommendations } = require('../services/learning-recommendation.service');
+const release = require('../config/release');
 const { getSubscriptionForUser, planById, consumeAiRequest } = require('../services/subscription.service');
 const { rateLimit } = require('express-rate-limit');
 const router = express.Router();
@@ -64,7 +65,7 @@ router.get('/catalog', async (req, res, next) => {
     const byCourse = new Map(enrollments.map((item) => [item.courseId, item]));
     const groups = catalog.listGroups().map((group) => ({ ...group, courseCount: catalog.listCourses(group.id).length }));
     const courses = catalog.listCourses().map((item) => ({ ...item, progress: publicEnrollment(byCourse.get(item.id), catalog.getCourse(item.id)) }));
-    res.json({ version: 'V8.0.3', groups, courses, contentNotice: 'Lộ trình V8.0.3 bổ sung đầu ra, rubric, hướng dẫn học theo bước và bộ khung code theo chủ đề. Nội dung tự biên soạn cần được giảng viên rà soát theo đề cương của cơ sở đào tạo; chỉ bài code có sandbox exercise mới có nút chạy code.' });
+    res.json({ version: release.version, groups, courses, contentNotice: 'Lộ trình CNTT có đầu ra, rubric, hướng dẫn học theo bước và bộ khung code theo chủ đề. Nội dung tự biên soạn cần được giảng viên rà soát theo đề cương của cơ sở đào tạo; chỉ bài code có sandbox exercise mới có nút chạy code.' });
   } catch (error) { next(error); }
 });
 
