@@ -102,6 +102,15 @@
 
     <section class="page" id="page-bank">
       <div class="page-heading"><div class="eyebrow muted-eyebrow">NGÂN HÀNG HỌC TẬP</div><h1>Ngân hàng câu hỏi</h1><p>Tìm kiếm và lọc câu hỏi theo chương, mức độ nhận thức và nội dung.</p></div>
+      <section class="panel bank-progress-panel" id="bank-progress-panel" aria-label="Tiến độ ngân hàng câu hỏi">
+        <div class="bank-progress-head">
+          <div><div class="eyebrow muted-eyebrow">TIẾN ĐỘ NGÂN HÀNG</div><h3>Hành trình hoàn thành 1.000 câu hỏi</h3><p id="bank-progress-detail">0/1.000 câu đã làm duy nhất</p></div>
+          <strong id="bank-progress-percent">0%</strong>
+        </div>
+        <div class="bank-progress-track"><i id="bank-progress-fill"></i></div>
+        <div class="bank-progress-foot"><span id="bank-progress-done">Đã làm: 0 câu</span><span id="bank-progress-remaining">Còn lại: 1.000 câu</span></div>
+        <div class="bank-filter-progress" id="bank-filter-progress">Trong bộ lọc hiện tại: 0/1.000 câu đã làm (0%)</div>
+      </section>
       <div class="panel bank-toolbar">
         <label class="search-box"><span>⌕</span><input id="bank-search" type="search" placeholder="Tìm nội dung câu hỏi, từ khóa..."></label>
         <select id="bank-chapter" aria-label="Lọc theo chương"><option value="">Tất cả chương</option></select>

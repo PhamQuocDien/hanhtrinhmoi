@@ -320,3 +320,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(max-width:900px){.review-toolbar{grid-template-columns:1fr 1fr}.review-toolbar .search-box{grid-column:1/-1}}
 @media(max-width:700px){.review-kpis{gap:7px}.review-stat{padding:11px}.review-stat strong{font-size:18px}.review-toolbar{grid-template-columns:1fr}.review-toolbar .search-box{grid-column:auto}.review-toolbar-bottom{grid-column:auto;align-items:stretch;flex-direction:column}.review-toolbar-bottom .btn{width:100%}.review-question-meta{gap:7px}}
 @media(max-width:480px){.nav-count{min-width:16px;padding:2px 4px;font-size:7px}.review-kpis{grid-template-columns:1fr 1fr}.review-stat:first-child{grid-column:1/-1}}
+
+/* Bank-wide progress and filtered progress. */
+.bank-progress-panel{margin:0 0 12px;padding:17px 19px}
+.bank-progress-head{display:flex;align-items:center;justify-content:space-between;gap:14px}
+.bank-progress-head h3{font-size:14px;margin:5px 0 3px;color:#263d56}
+.bank-progress-head p{font-size:9px;color:#8492a2;margin:0}
+.bank-progress-head>strong{font-size:26px;letter-spacing:-.8px;color:#294967}
+.bank-progress-track{height:10px;background:#edf1f5;border-radius:20px;overflow:hidden;margin:14px 0 8px}
+.bank-progress-track i{display:block;width:0;height:100%;border-radius:20px;background:linear-gradient(90deg,#496a87,#8fae9b);transition:width .35s ease}
+.bank-progress-foot{display:flex;justify-content:space-between;gap:12px;color:#62758a;font-size:9px;font-weight:700}
+.bank-filter-progress{margin-top:11px;padding-top:10px;border-top:1px solid #eef1f4;color:#75869a;font-size:9px}
+.bank-done{background:#edf6ef!important;color:#4f7b5c!important}
+@media(max-width:480px){.bank-progress-panel{padding:14px}.bank-progress-head h3{font-size:12px}.bank-progress-head>strong{font-size:23px}.bank-progress-foot{font-size:8px}}
