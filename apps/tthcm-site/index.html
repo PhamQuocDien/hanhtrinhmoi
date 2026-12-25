@@ -24,6 +24,7 @@
       <button class="nav-item" data-page="chapters"><span class="nav-ico">▤</span>Nội dung 6 chương</button>
       <button class="nav-item" data-page="bank"><span class="nav-ico">▦</span>Ngân hàng câu hỏi</button>
       <button class="nav-item" data-page="practice"><span class="nav-ico">✎</span>Luyện tập theo chương</button>
+      <button class="nav-item" data-page="review"><span class="nav-ico">↻</span>Ôn câu sai <span class="nav-count hidden" id="review-nav-count">0</span></button>
       <button class="nav-item" data-page="exam"><span class="nav-ico">◷</span>Thi thử cuối kỳ</button>
       <button class="nav-item" data-page="results"><span class="nav-ico">▥</span>Kết quả & lịch sử</button>
     </nav>
@@ -127,6 +128,22 @@
         <div class="panel chapter-summary" id="practice-chapter-summary"></div>
       </div>
       <div class="quiz-wrap hidden" id="practice-quiz"></div>
+    </section>
+
+
+    <section class="page" id="page-review">
+      <div class="page-heading"><div class="eyebrow muted-eyebrow">ÔN TẬP CÁ NHÂN</div><h1>Ôn lại câu đã chọn sai</h1><p>Hệ thống tự lưu những câu bạn từng chọn sai ở phần luyện tập và thi thử. Bạn có thể lọc theo chương, Level hoặc ôn lại từng câu.</p></div>
+      <div class="review-kpis" id="review-kpis"></div>
+      <div class="panel review-toolbar">
+        <label class="search-box"><span>⌕</span><input id="review-search" type="search" placeholder="Tìm nội dung câu sai..."></label>
+        <select id="review-chapter" aria-label="Lọc câu sai theo chương"><option value="">Tất cả chương</option></select>
+        <select id="review-level" aria-label="Lọc câu sai theo Level"><option value="">Tất cả Level</option></select>
+        <select id="review-status" aria-label="Lọc trạng thái ôn tập"><option value="all">Tất cả câu từng sai</option><option value="pending">Câu gần nhất vẫn sai</option><option value="correct">Đã trả lời đúng gần nhất</option></select>
+        <div class="review-toolbar-bottom"><span class="result-count" id="review-count">0 câu phù hợp</span><button class="btn btn-primary" id="review-start" disabled>Ôn các câu đang hiển thị →</button></div>
+      </div>
+      <div class="review-question-list" id="review-list"></div>
+      <div class="pagination"><button class="btn btn-ghost" id="review-prev" disabled>← Trước</button><span id="review-page">1 / 1</span><button class="btn btn-ghost" id="review-next" disabled>Sau →</button></div>
+      <div class="quiz-wrap hidden" id="review-quiz"></div>
     </section>
 
     <section class="page" id="page-exam">
