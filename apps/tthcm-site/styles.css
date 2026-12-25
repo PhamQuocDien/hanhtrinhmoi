@@ -254,3 +254,21 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(max-width:480px){.sidebar{display:block;padding:9px 10px}.brand{display:none}.main-nav{margin:0}.nav-item{font-size:8px;padding:9px 8px;gap:5px}.nav-ico{display:none}.local-badge{font-size:8px}.welcome-row{padding:21px 17px}.welcome-row h1{font-size:27px}.welcome-sub{font-size:9px;max-width:220px}.welcome-actions{margin-top:19px}.welcome-actions .btn{padding:10px;font-size:8px;gap:6px}.stat-card{gap:7px;padding:10px}.stat-icon{width:29px;height:29px}.stat-card span{font-size:8px}.stat-card strong{font-size:18px}.stat-card small{font-size:7px}.chapter-grid{gap:8px}.chapter-card{padding:12px;min-height:172px}.chapter-card h3{font-size:10px}.chapter-card p{font-size:8px}.section-heading h2{font-size:16px}.page-heading h1{font-size:22px}.bank-toolbar{grid-template-columns:1fr}.search-box{grid-column:auto}.result-count{grid-column:auto}.bank-item{grid-template-columns:39px minmax(0,1fr);padding:11px}.bank-answer{grid-column:2;justify-self:start}.quiz-card{padding:14px}.quiz-stem{font-size:12px}.exam-setup-main{padding:20px}.exam-specs{gap:22px}.exam-result-head{grid-template-columns:1fr}.result-score{font-size:28px}.footer{font-size:7px;gap:10px}.footer span:last-child{text-align:right}}
 
 .row-actions{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}.question-map button.flagged{border-color:#d5a15e;background:#fff7ea;color:#916c34}.chapter-summary .notice{margin-bottom:12px}
+
+
+/* Account modal and login form */
+.top-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.account-open{font-size:9px;padding:9px 12px;white-space:nowrap}
+.account-backdrop{position:fixed;inset:0;z-index:70;background:rgba(14,28,46,.56);display:grid;place-items:center;padding:18px}
+.account-card{position:relative;width:min(100%,430px);max-height:92vh;overflow:auto;background:#fff;border-radius:16px;padding:30px;box-shadow:0 24px 80px rgba(4,18,35,.28)}
+.account-card h2{font-size:24px;margin:8px 0}
+.account-card>p{font-size:10px;line-height:1.8;color:#718196}
+.account-card form{display:grid;gap:13px;margin-top:19px}
+.account-card label{display:grid;gap:6px;font-size:10px;font-weight:700;color:#42576d}
+.account-card input{width:100%;border:1px solid #dce4eb;border-radius:8px;padding:12px;font:inherit;font-size:12px;color:#20354b;background:#fff;outline:none}
+.account-card input:focus{border-color:#718da8;box-shadow:0 0 0 3px rgba(82,119,153,.12)}
+.account-error{min-height:15px;color:#a23f48;font-size:10px;margin:0}
+.account-switch{margin-top:15px;text-align:center;color:#718196;font-size:10px}
+.account-switch .text-link{border:0;background:transparent;color:#315d80;font-weight:700;cursor:pointer}
+.account-card .tiny-note{margin-top:18px;text-align:left;font-size:8px}
+@media(max-width:700px){.account-card{padding:24px 19px}.top-actions{gap:6px}.account-open{font-size:8px;padding:7px 9px}}
