@@ -1,11 +1,12 @@
 let csrfToken = '';
 
 export class ApiError extends Error {
-  constructor(message, status = 500, fields = {}) {
+  constructor(message, status = 500, fields = {}, code = '') {
     super(message);
     this.name = 'ApiError';
     this.status = status;
     this.fields = fields;
+    this.code = code;
   }
 }
 
@@ -32,7 +33,7 @@ export async function apiRequest(url, options = {}) {
     if (response.status === 403 && String(data.error || '').includes('Phiên bảo vệ')) {
       csrfToken = '';
     }
-    throw new ApiError(data.error || 'Đã xảy ra lỗi. Vui lòng thử lại.', response.status, data.fields || {});
+    throw new ApiError(data.error || 'Đã xảy ra lỗi. Vui lòng thử lại.', response.status, data.fields || {}, data.errorCode || '');
   }
   return data;
 }
