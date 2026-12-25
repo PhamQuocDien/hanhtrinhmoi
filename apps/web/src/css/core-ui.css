@@ -738,3 +738,54 @@ input[type=checkbox],input[type=radio]{accent-color:var(--htm-primary)}
   .ute-roadmap-phase{padding:13px}
   .ute-roadmap-dialog-footer{padding:10px 14px}
 }
+
+
+/* Real subject-specific lecture notes and exercises inside each UTE session */
+.ute-roadmap-sessions{display:grid;gap:8px}
+.ute-roadmap-lesson{min-width:0;border:1px solid #e1e7f0;border-radius:12px;background:#fbfcff;overflow:hidden}
+.ute-roadmap-lesson>summary{
+  display:flex;align-items:center;gap:10px;padding:12px 13px;cursor:pointer;list-style:none;
+  min-height:54px
+}
+.ute-roadmap-lesson>summary::-webkit-details-marker{display:none}
+.ute-roadmap-lesson>summary::after{content:"+";margin-left:auto;flex-shrink:0;color:#5470b5;font-size:20px;font-weight:400}
+.ute-roadmap-lesson[open]>summary{background:#f0f5ff;border-bottom:1px solid #e1e8f5}
+.ute-roadmap-lesson[open]>summary::after{content:"−"}
+.ute-roadmap-lesson>summary strong{min-width:0;flex:1;font-size:11px;line-height:1.45;color:#23334d}
+.ute-roadmap-lesson-meta{flex-shrink:0;color:#7c8ba2;font-size:9px;font-weight:750}
+.ute-roadmap-lesson-content{display:grid;gap:14px;padding:15px}
+.ute-lesson-section-label{display:inline-block;margin-bottom:8px;color:#4768b3;font-size:9px;font-weight:950;letter-spacing:.12em}
+.ute-lesson-theory>h4{margin:0 0 7px;font-size:16px;letter-spacing:-.025em}
+.ute-lesson-theory>p{margin:0;color:#53647d;font-size:11px;line-height:1.75}
+.ute-lesson-concepts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.ute-lesson-concepts article{padding:11px 12px;border:1px solid #e8edf5;border-radius:10px;background:#fff}
+.ute-lesson-concepts article strong{display:block;font-size:10px;color:#314a72}
+.ute-lesson-concepts article p{margin:5px 0 0;color:#65738a;font-size:10px;line-height:1.7}
+.ute-lesson-example{margin-top:10px;padding:13px 14px;border-radius:11px;background:#eff6f4;border:1px solid #dceee8}
+.ute-lesson-example>strong{font-size:9px;letter-spacing:.09em;color:#267b66}
+.ute-lesson-example>p{margin:7px 0;color:#526c68;font-size:10px;line-height:1.7}
+.ute-lesson-example ol{margin:7px 0;padding-left:19px;display:grid;gap:5px}
+.ute-lesson-example li{color:#536d69;font-size:10px;line-height:1.65}
+.ute-lesson-example .ute-lesson-conclusion{margin-top:9px;padding-top:8px;border-top:1px solid #d5e9e2;font-weight:750}
+.ute-lesson-exercises{padding-top:13px;border-top:1px solid #edf0f5}
+.ute-lesson-exercise-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.ute-lesson-exercise{display:flex;flex-direction:column;align-items:stretch;gap:9px;padding:12px;border:1px solid #e3e9f3;border-radius:11px;background:#fff}
+.ute-lesson-exercise>div{display:flex;align-items:center;justify-content:space-between;gap:7px}
+.ute-lesson-exercise>div span{font-size:8px;font-weight:950;letter-spacing:.08em;color:#8592a7}
+.ute-lesson-exercise>div b{padding:4px 7px;border-radius:6px;background:#eef2fa;color:#536789;font-size:8px}
+.ute-lesson-exercise>p{margin:0;flex:1;color:#475771;font-size:10px;line-height:1.7}
+.ute-lesson-answer-guide{margin-top:auto;padding-top:8px;border-top:1px dashed #e4e9f1}
+.ute-lesson-answer-guide>summary{cursor:pointer;color:#3159a2;font-size:9px;font-weight:850}
+.ute-lesson-answer-guide>p{margin:7px 0 0;padding:9px;border-radius:8px;background:#f4f7fc;color:#5b6981;font-size:9px;line-height:1.65}
+.ute-lesson-selfcheck{padding:12px 13px;border-radius:10px;background:#f6f7fb}
+.ute-lesson-selfcheck>strong{font-size:9px;letter-spacing:.08em;color:#60708a}
+.ute-lesson-selfcheck ul{margin:8px 0 0;padding-left:18px;display:grid;gap:5px}
+.ute-lesson-selfcheck li{color:#65738a;font-size:9px;line-height:1.6}
+.ute-lesson-notice{padding:9px 11px;border:1px dashed #dce2eb;border-radius:9px;color:#8a94a5;font-size:9px;line-height:1.6}
+@media(max-width:760px){
+  .ute-roadmap-lesson>summary{align-items:flex-start;flex-wrap:wrap;padding:11px}
+  .ute-roadmap-lesson>summary strong{flex-basis:calc(100% - 85px)}
+  .ute-roadmap-lesson-meta{margin-left:66px}
+  .ute-roadmap-lesson-content{padding:11px}
+  .ute-lesson-concepts,.ute-lesson-exercise-grid{grid-template-columns:1fr}
+}
