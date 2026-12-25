@@ -8,6 +8,7 @@ const path = require('node:path');
 const directory = require('../../../content/career-paths/ute-subject-directory');
 const careerCatalog = require('../../../content/career-paths/catalog');
 const subjectRoadmaps = require('../../../content/career-paths/ute-subject-roadmaps');
+const subjectLessons = require('../../../content/career-paths/ute-subject-lesson-content');
 const read = (file) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 
 test('UTE subject directory covers the collected curriculum areas without duplicate entries', () => {
@@ -61,6 +62,37 @@ test('all 85 UTE subjects have a complete, subject-specific 4-phase / 12-session
     assert.equal(roadmap.outcomes.length, 3, item.id);
     assert.equal(roadmap.assessment.length, 3, item.id);
   }
+});
+
+test('all 85 UTE subjects have lecture theory and three topic-specific exercises for every session', () => {
+  const entries = directory.GROUPS.flatMap((group) => group.subjects);
+  const ids = entries.map((item) => item.id).sort();
+  assert.deepEqual(Object.keys(subjectLessons.PROFILES).sort(), ids, 'every subject must have an authored teaching profile');
+  const allowedFamilies = new Set(['humanities', 'law', 'math', 'science', 'lab', 'engineering', 'programming', 'software', 'systems', 'security', 'data', 'business', 'language', 'skills', 'project']);
+  for (const item of entries) {
+    const profile = subjectLessons.PROFILES[item.id];
+    assert.ok(allowedFamilies.has(profile.family), item.id + ' has an unknown teaching family');
+    assert.ok(profile.lens && profile.context && profile.method && profile.pitfall, item.id + ' needs a complete teaching profile');
+    const roadmap = subjectRoadmaps.getSubjectRoadmap(item.id, directory.GROUPS);
+    assert.equal(roadmap.lessonCount, 12, item.id + ' lesson count');
+    assert.equal(roadmap.exerciseCount, 36, item.id + ' exercise count');
+    for (const phase of roadmap.phases) for (const session of phase.sessions) {
+      assert.ok(session.objective && session.theory?.title, item.id + ' ' + session.title);
+      assert.equal(session.theory.concepts.length, 4, item.id + ' theory sections');
+      assert.ok(session.theory.concepts.every((part) => part.heading && part.body.length > 50), item.id + ' theory should contain explanations');
+      assert.ok(session.theory.workedExample?.scenario && session.theory.workedExample.steps.length >= 3, item.id + ' worked example');
+      assert.equal(session.exercises.length, 3, item.id + ' exercise count per session');
+      assert.ok(session.exercises.every((exercise) => exercise.prompt.length > 50 && exercise.expectedOutput.length > 20), item.id + ' exercise detail');
+      assert.equal(new Set(session.exercises.map((exercise) => exercise.prompt)).size, 3, item.id + ' exercises must be distinct');
+      assert.equal(session.selfCheck.length, 3, item.id + ' self-check checklist');
+    }
+  }
+});
+
+test('topic guidance recognizes representative math, network and programming topics', () => {
+  assert.ok(subjectLessons.findTopicGuide('Giới hạn và liên tục'));
+  assert.ok(subjectLessons.findTopicGuide('VLAN, trunk và inter-VLAN routing'));
+  assert.ok(subjectLessons.findTopicGuide('Stack và queue'));
 });
 
 test('public directory clearly distinguishes related courses, tools and independent roadmaps', () => {
