@@ -372,19 +372,38 @@ router.post(['/software-development/assessments/:examId/submit', '/assessments/:
 router.post(['/software-development/courses/:courseId/enroll', '/courses/:courseId/enroll'], requireLearner, async (req, res, next) => {
   try {
     const targetCourse = catalog.getCourse(req.params.courseId);
-    if (!targetCourse) return res.status(404).json({ error: 'Không tìm thấy khóa học.' });
+    if (!targetCourse) return res.status(404).json({ error: 'Không tìm thấy khóa học.', errorCode: 'COURSE_NOT_FOUND' });
     let enrollment = await CareerEnrollment.findOne({ user: req.session.user.id, courseId: targetCourse.id });
+    let created = false;
     if (!enrollment) {
       const subscription = await getSubscriptionForUser(req.session.user.id);
       const plan = planById(subscription.plan);
       const activeCount = await CareerEnrollment.countDocuments({ user: req.session.user.id, status: 'in_progress' });
       if (activeCount >= plan.entitlements.maxActiveCourses) {
-        return res.status(403).json({ error: 'Gói ' + plan.name + ' giới hạn ' + plan.entitlements.maxActiveCourses + ' khóa đang học. Hãy hoàn thành một khóa hoặc nâng cấp gói.' });
+        return res.status(403).json({
+          error: 'Gói ' + plan.name + ' hiện đã dùng hết giới hạn ' + plan.entitlements.maxActiveCourses + ' khóa đang học (' + activeCount + '/' + plan.entitlements.maxActiveCourses + '). Hãy hoàn thành một khóa đang học hoặc xem các gói nâng cấp.',
+          errorCode: 'ACTIVE_COURSE_LIMIT_REACHED',
+          limits: { planId: plan.id, planName: plan.name, activeCount, maxActiveCourses: plan.entitlements.maxActiveCourses }
+        });
       }
-      enrollment = await CareerEnrollment.create({ user: req.session.user.id, courseId: targetCourse.id, completedLessonIds: [], status: 'in_progress' });
+      try {
+        enrollment = await CareerEnrollment.create({ user: req.session.user.id, courseId: targetCourse.id, completedLessonIds: [], status: 'in_progress' });
+        created = true;
+      } catch (createError) {
+        // A second click/request may win the unique (user, courseId) index first.
+        if (createError?.code !== 11000) throw createError;
+        enrollment = await CareerEnrollment.findOne({ user: req.session.user.id, courseId: targetCourse.id });
+        if (!enrollment) throw createError;
+      }
     }
-    await recordActivity(req, { action: 'career.course.enroll', targetType: 'career-course', targetId: targetCourse.id, targetName: targetCourse.title, description: 'Đăng ký lộ trình ngành Phát triển phần mềm.' });
-    res.status(201).json({ message: 'Đã thêm khóa học vào lộ trình của bạn.', courseId: targetCourse.id, progress: publicEnrollment(enrollment.toObject(), targetCourse) });
+    if (created) {
+      await recordActivity(req, { action: 'career.course.enroll', targetType: 'career-course', targetId: targetCourse.id, targetName: targetCourse.title, description: 'Đăng ký lộ trình ngành Phát triển phần mềm.' });
+    }
+    res.status(created ? 201 : 200).json({
+      message: created ? 'Đã thêm khóa học vào lộ trình của bạn.' : 'Khóa học này đã có trong lộ trình của bạn.',
+      courseId: targetCourse.id,
+      progress: publicEnrollment(enrollment.toObject(), targetCourse)
+    });
   } catch (error) { next(error); }
 });
 
