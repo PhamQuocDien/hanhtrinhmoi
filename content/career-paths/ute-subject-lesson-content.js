@@ -243,6 +243,8 @@ const TOPIC_GUIDES = [
   [/literature review|tổng quan tài liệu|research question|phương pháp nghiên cứu/, 'Câu hỏi nghiên cứu giới hạn điều cần trả lời; tổng quan tài liệu tổng hợp kết quả hiện có và chỉ ra khoảng trống; phương pháp phải phù hợp câu hỏi.', 'Chốt câu hỏi; tìm nguồn; lập ma trận tài liệu; chọn phương pháp; nêu giới hạn và kế hoạch kiểm chứng.'],
   [/đề cương|bảo vệ|thực tập|nhật ký|bàn giao/, 'Hồ sơ học thuật/dự án cần mục tiêu, phạm vi, kế hoạch, minh chứng và đánh giá. Nhật ký/bàn giao giúp truy vết đóng góp và bảo đảm tính trung thực.', 'Tạo artifact theo mẫu; ghi phiên bản và minh chứng; đối chiếu tiêu chí nghiệm thu; bảo vệ lựa chọn và nêu giới hạn.']
 
+];
+
 function findTopicGuide(topic) {
   const normalized = String(topic || '').toLocaleLowerCase('vi-VN');
   const guide = TOPIC_GUIDES.find((entry) => entry[0].test(normalized));
