@@ -1,9 +1,3 @@
-const fsV4 = require('node:fs');
-const pathV4 = require('node:path');
-const zlibV4 = require('node:zlib');
-const cryptoV4 = require('node:crypto');
-const PACKAGE_DIR_V4 = pathV4.resolve(__dirname, '../../assets/cnxhkh-v4-brotli');
-let archiveCacheV4 = null;
 'use strict';
 
 const fs = require('node:fs');
@@ -42,42 +36,112 @@ function sha256(buffer) {
 }
 
 function readArchive() {
-  if (archiveCacheV4) return archiveCacheV4;
+  let base64;
   try {
-    const names = fsV4.readdirSync(PACKAGE_DIR_V4)
-      .filter((name) => /^part-\\d+\\.b64$/.test(name))
-      .sort();
-    if (!names.length) throw new Error('missing V4 transport parts');
-    const encoded = names.map((name) => fsV4.readFileSync(pathV4.join(PACKAGE_DIR_V4, name), 'utf8').trim()).join('');
-    if (!encoded || !/^[A-Za-z0-9+/=]+$/.test(encoded)) throw new Error('invalid V4 base64');
-    const packed = Buffer.from(encoded, 'base64');
-    const raw = zlibV4.brotliDecompressSync(packed);
-    if (raw.length < 8) throw new Error('short V4 payload');
-    const indexLength = raw.readUInt32BE(0);
-    const questionsLength = raw.readUInt32BE(4);
-    if (indexLength <= 0 || questionsLength <= 0 || raw.length !== 8 + indexLength + questionsLength) {
-      throw new Error('invalid V4 payload lengths');
-    }
-    const indexHtml = raw.subarray(8, 8 + indexLength);
-    const questionsJs = raw.subarray(8 + indexLength);
-    const indexSha = cryptoV4.createHash('sha256').update(indexHtml).digest('hex');
-    const questionsSha = cryptoV4.createHash('sha256').update(questionsJs).digest('hex');
-    if (indexSha !== '163dcbe4d0af6a4c49e7231540a089e4a9828287295a67d40b67ba5c4235a1b1' ||
-        questionsSha !== '1fdcecbf9c6e10cbb189cc4dc30a6bcf2e0e295fde07cc21e19443065797531f') {
-      throw new Error('V4 SHA-256 mismatch');
-    }
-    archiveCacheV4 = new Map([
-      ['index.html', Buffer.from(indexHtml)],
-      ['questions.js', Buffer.from(questionsJs)],
-    ]);
-    return archiveCacheV4;
-  } catch (error) {
-    const failure = new Error('CNXHKH_V4_PACKAGE_INVALID_ZIP');
-    failure.code = 'CNXHKH_V4_PACKAGE_INVALID_ZIP';
-    failure.cause = error;
-    throw failure;
+    base64 = fs.readFileSync(PACKAGE_PATH, 'utf8').replace(/\\s+/g, '');
+  } catch {
+    fail('CNXHKH_V4_PACKAGE_MISSING');
   }
+
+  if (!base64 || !/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(base64)) {
+    fail('CNXHKH_V4_PACKAGE_INVALID_BASE64');
+  }
+
+  const archive = Buffer.from(base64, 'base64');
+  if (!archive.length || archive.toString('base64') !== base64) {
+    fail('CNXHKH_V4_PACKAGE_INVALID_BASE64');
+  }
+
+  const eocdSignature = Buffer.from([0x50, 0x4b, 0x05, 0x06]);
+  const eocdOffset = archive.lastIndexOf(eocdSignature);
+  if (eocdOffset < 0 || eocdOffset + 22 > archive.length) fail('CNXHKH_V4_PACKAGE_INVALID_ZIP');
+
+  const diskNumber = archive.readUInt16LE(eocdOffset + 4);
+  const centralDirectoryDisk = archive.readUInt16LE(eocdOffset + 6);
+  const diskEntries = archive.readUInt16LE(eocdOffset + 8);
+  const totalEntries = archive.readUInt16LE(eocdOffset + 10);
+  const centralDirectorySize = archive.readUInt32LE(eocdOffset + 12);
+  const centralDirectoryOffset = archive.readUInt32LE(eocdOffset + 16);
+  const commentLength = archive.readUInt16LE(eocdOffset + 20);
+
+  if (diskNumber !== 0 || centralDirectoryDisk !== 0 || diskEntries !== totalEntries ||
+      totalEntries === 0xffff || centralDirectoryOffset === 0xffffffff ||
+      centralDirectoryOffset + centralDirectorySize > eocdOffset ||
+      eocdOffset + 22 + commentLength !== archive.length) {
+    fail('CNXHKH_V4_PACKAGE_UNSUPPORTED_ZIP');
+  }
+
+  const assets = Object.create(null);
+  let cursor = centralDirectoryOffset;
+  const centralSignature = 0x02014b50;
+  const localSignature = 0x04034b50;
+
+  for (let index = 0; index < totalEntries; index++) {
+    if (cursor + 46 > centralDirectoryOffset + centralDirectorySize ||
+        archive.readUInt32LE(cursor) !== centralSignature) {
+      fail('CNXHKH_V4_PACKAGE_INVALID_DIRECTORY');
+    }
+
+    const flags = archive.readUInt16LE(cursor + 8);
+    const method = archive.readUInt16LE(cursor + 10);
+    const expectedCrc = archive.readUInt32LE(cursor + 16);
+    const compressedSize = archive.readUInt32LE(cursor + 20);
+    const uncompressedSize = archive.readUInt32LE(cursor + 24);
+    const nameLength = archive.readUInt16LE(cursor + 28);
+    const extraLength = archive.readUInt16LE(cursor + 30);
+    const entryCommentLength = archive.readUInt16LE(cursor + 32);
+    const localOffset = archive.readUInt32LE(cursor + 42);
+    const nameStart = cursor + 46;
+    const nextEntry = nameStart + nameLength + extraLength + entryCommentLength;
+
+    if (nextEntry > centralDirectoryOffset + centralDirectorySize) fail('CNXHKH_V4_PACKAGE_INVALID_DIRECTORY');
+    const entryName = archive.toString('utf8', nameStart, nameStart + nameLength);
+    cursor = nextEntry;
+
+    if (entryName === ROOT) continue;
+    if (!entryName.startsWith(ROOT) || entryName.includes('\\') || entryName.split('/').includes('..')) {
+      fail('CNXHKH_V4_PACKAGE_UNEXPECTED_PATH');
+    }
+
+    const assetName = entryName.slice(ROOT.length);
+    if (!Object.hasOwn(EXPECTED_SHA256, assetName)) fail('CNXHKH_V4_PACKAGE_UNEXPECTED_FILE');
+    if (Object.hasOwn(assets, assetName)) fail('CNXHKH_V4_PACKAGE_DUPLICATE_FILE');
+    if ((flags & 0x0001) !== 0 || (flags & 0x0040) !== 0) fail('CNXHKH_V4_PACKAGE_ENCRYPTED');
+    if (method !== 0 && method !== 8) fail('CNXHKH_V4_PACKAGE_COMPRESSION_UNSUPPORTED');
+    if (localOffset + 30 > archive.length || archive.readUInt32LE(localOffset) !== localSignature) {
+      fail('CNXHKH_V4_PACKAGE_INVALID_LOCAL_HEADER');
+    }
+
+    const localNameLength = archive.readUInt16LE(localOffset + 26);
+    const localExtraLength = archive.readUInt16LE(localOffset + 28);
+    const dataStart = localOffset + 30 + localNameLength + localExtraLength;
+    const dataEnd = dataStart + compressedSize;
+    if (dataEnd > archive.length) fail('CNXHKH_V4_PACKAGE_TRUNCATED');
+
+    const compressed = archive.subarray(dataStart, dataEnd);
+    let content;
+    try {
+      content = method === 0 ? Buffer.from(compressed) : inflateRawSync(compressed);
+    } catch {
+      fail('CNXHKH_V4_PACKAGE_DECOMPRESSION_FAILED');
+    }
+
+    if (content.length !== uncompressedSize || crc32(content) !== expectedCrc) {
+      fail('CNXHKH_V4_PACKAGE_CHECKSUM_FAILED');
+    }
+    if (sha256(content) !== EXPECTED_SHA256[assetName]) {
+      fail('CNXHKH_V4_ASSET_SHA256_MISMATCH');
+    }
+    assets[assetName] = content;
+  }
+
+  if (cursor !== centralDirectoryOffset + centralDirectorySize ||
+      !assets['index.html'] || !assets['questions.js']) {
+    fail('CNXHKH_V4_PACKAGE_INCOMPLETE');
+  }
+  return assets;
 }
+
 function getCnxhkhV4Asset(assetName) {
   if (!Object.hasOwn(EXPECTED_SHA256, assetName)) return null;
   if (!cachedAssets) cachedAssets = readArchive();
