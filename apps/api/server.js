@@ -216,7 +216,7 @@ app.use('/api/platform', platformRoutes);
     server.close(async (error) => {
       if (error) logOperationalEvent('error', 'server.shutdown_error', { errorName: error.name });
       await mongoose.connection.close().catch(() => undefined);
-      process.exitCode = error ? 1 : 0;
+      process.exit(error ? 1 : 0);
     });
   };
   process.on('SIGTERM', () => shutdown('SIGTERM'));
