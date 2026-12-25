@@ -1,5 +1,7 @@
 'use strict';
 
+const subjectLessonContent = require('./ute-subject-lesson-content');
+
 // Curated self-study roadmaps for the 85 subjects in ute-subject-directory.js.
 // These are project-authored learning plans, not official HCMUTE syllabi.
 const SPECS = {
@@ -1044,7 +1046,7 @@ function buildSubjectRoadmap(subject) {
     practice: phase[2],
     deliverable: phase[3]
   }));
-  return {
+  const roadmap = {
     subjectId: subject.id,
     title: subject.title,
     duration: spec.weeks,
@@ -1058,6 +1060,7 @@ function buildSubjectRoadmap(subject) {
     studyAdvice: 'Học theo thứ tự từng buổi; sau mỗi buổi hãy tự giải thích lại bằng lời của mình, hoàn thành bài thực hành của chặng rồi mới chuyển tiếp.',
     notice: 'Lộ trình tự học do Hành Trình Mới biên soạn để định hướng. Hãy đối chiếu đề cương, tài liệu, chuẩn đầu ra và yêu cầu đánh giá của đúng lớp/khóa học trước khi xem đây là kế hoạch chính thức.'
   };
+  return subjectLessonContent.buildEnrichedSubjectRoadmap(subject, spec, roadmap);
 }
 
 function getSubjectRoadmap(subjectId, subjectGroups) {
