@@ -1,4 +1,4 @@
-name: Stage 1 - Dependency diagnostics
+name: Stage 1 - Dependency security
 
 on:
   pull_request:
@@ -10,35 +10,30 @@ on:
       - '.github/dependabot.yml'
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
-  group: stage1-dependency-audit-${{ github.ref }}
+  group: stage1-dependency-security-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  dependency-audit:
+  dependency-security:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      - name: Checkout pull request head
+      - name: Checkout
         uses: actions/checkout@v4
-        with:
-          ref: ${{ github.event.pull_request.head.sha }}
-          fetch-depth: 0
 
-      - name: Setup Node.js 26
+      - name: Setup Node.js from repository pin
         uses: actions/setup-node@v4
         with:
-          node-version: 26
+          node-version-file: .node-version
+          cache: npm
 
-      - name: Resolve exact dependency tree and generate lockfile
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+      - name: Clean install from committed lockfile
+        run: npm ci --no-audit --no-fund
 
-      - name: Install from generated lockfile
-        run: npm ci --ignore-scripts --no-audit --no-fund
-
-      - name: Capture full npm audit report
+      - name: Capture full npm audit evidence
         shell: bash
         run: |
           set +e
@@ -48,32 +43,20 @@ jobs:
           node -e "const r=require('./npm-audit.json'); const v=r.metadata?.vulnerabilities || {}; console.log(JSON.stringify(v, null, 2)); const total=Object.values(v).reduce((s,n)=>s+(Number(n)||0),0); console.log('Total vulnerabilities:', total);"
           echo "npm audit exit: ${audit_exit}" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Run syntax validation
+      - name: Block unapproved High or Critical advisories
+        run: npm audit --audit-level=high
+
+      - name: Syntax and configuration checks
         run: npm run check
 
-      - name: Run automated tests
+      - name: Automated regression tests
         run: npm test
 
-      - name: Commit generated lockfile to this trusted repository branch
-        if: success() && github.event.pull_request.head.repo.full_name == github.repository
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: generate reviewed npm lockfile"
-            git push origin "HEAD:${GITHUB_HEAD_REF}"
-          fi
-
-      - name: Upload lockfile and audit evidence
+      - name: Upload security evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: stage1-dependency-diagnostics
-          path: |
-            package-lock.json
-            npm-audit.json
-          if-no-files-found: error
-          retention-days: 7
+          name: stage1-npm-audit
+          path: npm-audit.json
+          if-no-files-found: warn
+          retention-days: 14
