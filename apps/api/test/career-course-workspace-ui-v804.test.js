@@ -23,8 +23,8 @@ test('IT course dialog fills the viewport instead of opening as a small modal', 
 
 test('career page cache-busts the UI assets so an old small-dialog stylesheet is not reused', () => {
   assert.match(html, /\/src\/css\/career\.css\?v=8\.4\.0/);
-  assert.match(html, /\/src\/js\/career\.js\?v=8\.7\.0/);
-  assert.match(html, /\/src\/css\/core-ui\.css\?v=9\.3\.0/);
+  assert.match(html, /\/src\/js\/career\\.js\\?v=8\\.8\\.0/);
+  assert.match(html, /\/src\/css\/core-ui\\.css\\?v=9\\.4\\.0/);
   assert.match(html, /Hành Trình Mới V8\.4\.0/);
 });
 
