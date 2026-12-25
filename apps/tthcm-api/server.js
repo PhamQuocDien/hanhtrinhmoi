@@ -137,8 +137,8 @@ async function main() {
   const db = client.db(DB_NAME);
   users = db.collection('users');
   progress = db.collection('progress');
-  await users.createIndex({ email: 1 }, { unique: true });
-  await progress.createIndex({ userId: 1 }, { unique: true });
+  // Unique indexes are provisioned in Atlas by the project owner.
+  // The application DB user has readWrite access and must not run createIndex.
   app.listen(PORT, '0.0.0.0', () => console.log('TTHCM API listening on ' + PORT));
 }
 main().catch(err => { console.error('Startup failed:', err); process.exit(1); });
