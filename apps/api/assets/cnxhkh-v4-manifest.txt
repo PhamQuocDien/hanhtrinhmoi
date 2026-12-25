@@ -1,0 +1,6 @@
+CNXHKH UTE Offline V4
+Source: CNXHKH_UTE_Offline_1000_Cau_V4(1).zip
+Original source size: 162812 bytes
+index.html SHA256: 163dcbe4d0af6a4c49e7231540a089e4a9828287295a67d40b67ba5c4235a1b1
+questions.js SHA256: 1fdcecbf9c6e10cbb189cc4dc30a6bcf2e0e295fde07cc21e19443065797531f
+Note: original assets must be embedded byte-for-byte; do not edit them.
