@@ -1,4 +1,4 @@
-import { apiRequest, showAlert, clearAlert, showToast } from './api.js';
+import { apiRequest, showAlert, clearAlert, showToast } from './api.js?v=enrollment-fix-1';
 
 function getSafeNextPath() {
   const requested = new URLSearchParams(window.location.search).get('next');
