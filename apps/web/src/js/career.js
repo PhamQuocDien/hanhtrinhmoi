@@ -733,23 +733,57 @@ async function submitCareerAssessment() {
   } catch (error) { showToast(error.message || 'Không nộp được bài.', 'error'); if (button) { button.disabled = false; button.textContent = 'Nộp bài và xem kết quả'; } }
 }
 
-async function enrollCourse(courseId) {
-  if (activeUser?.role === 'teacher') return window.location.assign('/teacher.html#teacherAssignments');
-  if (activeUser?.role === 'admin') return window.location.assign('/admin.html');
+function redirectToCourseLogin(courseId) {
+  const next = '/career.html?enroll=' + encodeURIComponent(courseId);
+  window.location.assign('/login.html?next=' + encodeURIComponent(next));
+}
+
+async function enrollCourse(courseId, triggerButton = null) {
+  const learnerRoles = ['student', 'university_student'];
+  if (!activeUser) return redirectToCourseLogin(courseId);
+  if (!learnerRoles.includes(activeUser.role)) {
+    showToast('Chỉ tài khoản học sinh/sinh viên mới có thể tham gia khóa học và lưu tiến độ.', 'error');
+    return;
+  }
+  if (!courseId) {
+    showToast('Không xác định được khóa học cần tham gia.', 'error');
+    return;
+  }
+
+  const previousLabel = triggerButton?.textContent || '';
+  if (triggerButton) {
+    triggerButton.disabled = true;
+    triggerButton.textContent = 'Đang thêm…';
+  }
   try {
-    const result = await apiRequest(`/api/career/courses/${encodeURIComponent(courseId)}/enroll`, { method: 'POST', body: JSON.stringify({}) });
-    showToast(result.message);
+    const result = await apiRequest('/api/career/courses/' + encodeURIComponent(courseId) + '/enroll', {
+      method: 'POST',
+      body: JSON.stringify({})
+    });
+    showToast(result.message || 'Đã thêm khóa học vào lộ trình.');
     await loadCatalog(false);
     await openCourse(courseId);
   } catch (error) {
-    if (error.status === 401 || error.status === 403) {
-      showToast('Hãy đăng nhập bằng tài khoản học sinh/sinh viên để lưu lộ trình.', 'error');
-      window.location.assign(`/login.html?next=${encodeURIComponent('/career.html')}`);
+    if (error.status === 401 || error.code === 'AUTH_REQUIRED') {
+      redirectToCourseLogin(courseId);
       return;
     }
-    showToast(error.message || 'Không thể thêm khóa học.', 'error');
+    if (error.code === 'ACTIVE_COURSE_LIMIT_REACHED') {
+      showToast(error.message || 'Gói hiện tại đã đạt giới hạn khóa học đang học.', 'error');
+      const status = document.getElementById('subscriptionStatus');
+      if (status) status.textContent = error.message;
+      document.getElementById('subscriptionPanel')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    showToast(error.message || 'Không thể tham gia khóa học. Vui lòng thử lại.', 'error');
+  } finally {
+    if (triggerButton?.isConnected) {
+      triggerButton.disabled = false;
+      triggerButton.textContent = previousLabel || 'Tham gia';
+    }
   }
 }
+
 async function loadCatalog(initial = true) {
   const data = await apiRequest('/api/career/catalog');
   catalogData = data;
@@ -785,6 +819,13 @@ async function init() {
     }
     await loadCatalog();
     await Promise.all([loadLearningOverview(), loadSubjectDirectory()]);
+    const pendingCourseId = new URLSearchParams(window.location.search).get('enroll');
+    if (pendingCourseId) {
+      const cleanUrl = new URL(window.location.href);
+      cleanUrl.searchParams.delete('enroll');
+      window.history.replaceState({}, '', cleanUrl);
+      await enrollCourse(pendingCourseId);
+    }
   } catch (error) {
     courseGrid.innerHTML = '';
     showAlert(alertBox, error.message || 'Không tải được danh mục ngành nghề.');
@@ -823,7 +864,7 @@ courseGrid.addEventListener('click', async (event) => {
   const open = event.target.closest('[data-open-course]');
   const enroll = event.target.closest('[data-enroll-course]');
   if (open) return openCourse(open.dataset.openCourse);
-  if (enroll) return enrollCourse(enroll.dataset.enrollCourse);
+  if (enroll) return enrollCourse(enroll.dataset.enrollCourse, enroll);
 });
 document.getElementById('dialogModules').addEventListener('click', async (event) => {
   const moduleButton = event.target.closest('[data-module-assessment]');
@@ -842,7 +883,7 @@ document.getElementById('moduleAssessmentPanel')?.addEventListener('click', asyn
   if (event.target.closest('#submitCareerAssessment')) await submitCareerAssessment();
   if (event.target.closest('#retakeCareerAssessment') && activeModuleAssessmentId) await startModuleAssessment(activeModuleAssessmentId);
 });
-document.getElementById('enrollCourseButton').addEventListener('click', () => currentCourse && enrollCourse(currentCourse.id));
+document.getElementById('enrollCourseButton').addEventListener('click', (event) => currentCourse && enrollCourse(currentCourse.id, event.currentTarget));
 document.getElementById('closeCourseDialog').addEventListener('click', () => dialog.close());
 document.getElementById('closeCourseFooter').addEventListener('click', () => dialog.close());
 document.getElementById('courseSearch').addEventListener('input', renderCourses);
