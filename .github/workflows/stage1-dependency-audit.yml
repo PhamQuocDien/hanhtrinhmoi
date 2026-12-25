@@ -1,0 +1,64 @@
+name: Stage 1 - Dependency diagnostics
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/**'
+      - '.github/dependabot.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stage1-dependency-audit-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dependency-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 26
+        uses: actions/setup-node@v4
+        with:
+          node-version: 26
+          cache: npm
+
+      - name: Resolve exact dependency tree and generate lockfile
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Install from generated lockfile
+        run: npm ci --ignore-scripts --no-audit --no-fund
+
+      - name: Capture full npm audit report
+        shell: bash
+        run: |
+          set +e
+          npm audit --json > npm-audit.json
+          audit_exit=$?
+          set -e
+          node -e "const r=require('./npm-audit.json'); const v=r.metadata?.vulnerabilities || {}; console.log(JSON.stringify(v, null, 2)); const total=Object.values(v).reduce((s,n)=>s+(Number(n)||0),0); console.log('Total vulnerabilities:', total);"
+          echo "npm audit exit: ${audit_exit}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Run syntax validation
+        run: npm run check
+
+      - name: Run automated tests
+        run: npm test
+
+      - name: Upload lockfile and audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: stage1-dependency-diagnostics
+          path: |
+            package-lock.json
+            npm-audit.json
+          if-no-files-found: error
+          retention-days: 7
