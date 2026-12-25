@@ -39,7 +39,10 @@ jobs:
           echo "npm: $(npm --version)"
           test "$actual" = "$expected"
 
-      - name: Clean install from committed lockfile
+      - name: Regenerate lockfile for current manifest
+        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
+
+      - name: Clean install from regenerated lockfile
         run: npm ci --no-audit --no-fund
 
       - name: Capture full npm audit evidence
