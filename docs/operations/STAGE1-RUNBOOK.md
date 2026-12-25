@@ -32,12 +32,13 @@ Manual backup and restore scripts are provided:
 - `scripts/database/restore-validation.sh`
 
 Prerequisites:
-1. Install MongoDB Database Tools (`mongodump`, `mongorestore`) and MongoDB Shell (`mongosh`) on a trusted machine.
+1. Install MongoDB Database Tools (`mongodump`, `mongorestore`), MongoDB Shell (`mongosh`) and `age` on a trusted machine.
 2. Set `MONGO_URI` in the process environment from a secure secret manager or local protected shell. Do not paste it into chat, source code, shell history, CI logs or this repository.
-3. Run `bash scripts/database/backup-production.sh`. It creates a gzip archive with mode 600 and a SHA-256 checksum. It writes under `./backups`, which is gitignored.
-4. Copy the archive and checksum to an encrypted, access-controlled location outside the machine. A local file alone is not a durable offsite backup.
-5. To test recovery, set `MONGO_RESTORE_URI` to a staging/isolated target, set `BACKUP_ARCHIVE` to the archive, and run `bash scripts/database/restore-validation.sh`. The script only allows a target database name beginning `restore_validation_`, uses namespace remapping, does not use `--drop`, and prints collection counts.
-6. Compare the restored collection inventory/counts against expected production evidence. Do not call backup/recovery complete until an archive is retained offsite and a restore has succeeded in an isolated target.
+3. Set `BACKUP_AGE_RECIPIENT` to an approved public age recipient (public keys are not private credentials). Run `bash scripts/database/backup-production.sh`. It creates a compressed archive, encrypts it with age before saving the final file, writes a SHA-256 checksum, and uses restrictive permissions under `./backups`, which is gitignored.
+4. Copy the `.age` archive and checksum to an encrypted, access-controlled offsite location outside the machine. A local file alone is not a durable offsite backup.
+5. To test recovery, set `MONGO_RESTORE_URI` to a separately provisioned staging/isolated cluster, `BACKUP_ARCHIVE` to the encrypted archive, `BACKUP_AGE_IDENTITY` to a protected private identity-file path, and `RESTORE_TARGET_CONFIRMATION=I_UNDERSTAND_THIS_IS_NOT_PRODUCTION`; keep `MONGO_URI` set to the source production URI for cluster identity comparison. Run `bash scripts/database/restore-validation.sh`.
+6. The restore script refuses to run if source and target resolve to the same replica-set hosts, if the target database name does not begin `restore_validation_`, or if that target database is not empty. It verifies the checksum, decrypts to a mode-600 temporary file, remaps namespaces, does not use `--drop`, then reports collection document and index counts.
+7. Compare the restored collection inventory/counts and indexes against expected production evidence. Do not call backup/recovery complete until an archive is retained offsite and a restore has succeeded in an isolated cluster.
 
 The scripts are tooling only. They have not been run in this environment because no raw database URI, approved offsite backup destination, or isolated restore URI was available through the permitted tools. No production documents were read or modified.
 
