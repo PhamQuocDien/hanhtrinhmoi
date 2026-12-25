@@ -1,0 +1,144 @@
+'use strict';
+const express = require('express');
+const helmet = require('helmet');
+const cors = require('cors');
+const rateLimit = require('express-rate-limit');
+const bcrypt = require('bcryptjs');
+const jwt = require('jsonwebtoken');
+const { MongoClient, ObjectId } = require('mongodb');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+const MONGODB_URI = process.env.MONGODB_URI;
+const JWT_SECRET = process.env.JWT_SECRET;
+const DB_NAME = process.env.DB_NAME || 'tthcm_hcmute';
+const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || 'https://tthcm-hcmute-6-chuong.onrender.com';
+
+if (!MONGODB_URI || !JWT_SECRET) {
+  console.error('Missing required environment variables: MONGODB_URI / JWT_SECRET');
+  process.exit(1);
+}
+
+app.disable('x-powered-by');
+app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+app.use(cors({
+  origin(origin, cb) {
+    if (!origin || origin === ALLOWED_ORIGIN) return cb(null, true);
+    return cb(new Error('Origin is not allowed'));
+  },
+  methods: ['GET', 'POST', 'PUT', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+}));
+app.use(express.json({ limit: '1mb' }));
+app.use('/api/', rateLimit({ windowMs: 15 * 60 * 1000, limit: 180, standardHeaders: true, legacyHeaders: false }));
+
+const client = new MongoClient(MONGODB_URI, { serverSelectionTimeoutMS: 12000 });
+let users, progress;
+const authLimiter = rateLimit({ windowMs: 15 * 60 * 1000, limit: 12, standardHeaders: true, legacyHeaders: false });
+
+function issueToken(user) {
+  return jwt.sign({ sub: user._id.toString(), email: user.email }, JWT_SECRET, { expiresIn: '14d' });
+}
+function safeUser(user) {
+  return { id: user._id.toString(), name: user.name, email: user.email };
+}
+function auth(req, res, next) {
+  const raw = req.headers.authorization || '';
+  const token = raw.startsWith('Bearer ') ? raw.slice(7) : '';
+  if (!token) return res.status(401).json({ error: 'Vui lòng đăng nhập để đồng bộ tiến trình.' });
+  try {
+    const payload = jwt.verify(token, JWT_SECRET);
+    if (!ObjectId.isValid(payload.sub)) return res.status(401).json({ error: 'Phiên đăng nhập không hợp lệ.' });
+    req.userId = new ObjectId(payload.sub);
+    next();
+  } catch {
+    return res.status(401).json({ error: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.' });
+  }
+}
+function uniqIds(value) {
+  return [...new Set((Array.isArray(value) ? value : []).filter(x => typeof x === 'string' && /^[A-Za-z0-9_-]{1,80}$/.test(x)))].slice(0, 1000);
+}
+function cleanState(body = {}) {
+  const sourceStats = body.questionStats && typeof body.questionStats === 'object' ? body.questionStats : {};
+  const questionStats = {};
+  for (const [id, s] of Object.entries(sourceStats)) {
+    if (!/^[A-Za-z0-9_-]{1,80}$/.test(id) || !s || typeof s !== 'object') continue;
+    questionStats[id] = {
+      attempts: Math.max(0, Math.min(100000, Number(s.attempts) || 0)),
+      correctCount: Math.max(0, Math.min(100000, Number(s.correctCount) || 0)),
+      wrongCount: Math.max(0, Math.min(100000, Number(s.wrongCount) || 0)),
+      streak: Math.max(0, Math.min(1000, Number(s.streak) || 0)),
+      lastResult: s.lastResult === 'correct' ? 'correct' : s.lastResult === 'wrong' ? 'wrong' : null,
+      lastAnsweredAt: typeof s.lastAnsweredAt === 'string' ? s.lastAnsweredAt : null
+    };
+  }
+  return {
+    attemptedIds: uniqIds(body.attemptedIds),
+    questionStats,
+    progress: body.progress && typeof body.progress === 'object' ? body.progress : {},
+    practiceStats: body.practiceStats && typeof body.practiceStats === 'object' ? body.practiceStats : {},
+    wrongIds: uniqIds(body.wrongIds),
+    attempts: Array.isArray(body.attempts) ? body.attempts.slice(0, 100) : []
+  };
+}
+
+app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'tthcm-hcmute-api', database: DB_NAME }));
+app.post('/api/register', authLimiter, async (req, res, next) => {
+  try {
+    const name = String(req.body?.name || '').trim().slice(0, 80);
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    const password = String(req.body?.password || '');
+    if (name.length < 2) return res.status(400).json({ error: 'Họ tên cần ít nhất 2 ký tự.' });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 160) return res.status(400).json({ error: 'Email không hợp lệ.' });
+    if (password.length < 8 || password.length > 100) return res.status(400).json({ error: 'Mật khẩu phải từ 8 đến 100 ký tự.' });
+    const passwordHash = await bcrypt.hash(password, 12);
+    const user = { name, email, passwordHash, createdAt: new Date() };
+    try { await users.insertOne(user); }
+    catch (e) { if (e.code === 11000) return res.status(409).json({ error: 'Email này đã được đăng ký.' }); throw e; }
+    const created = await users.findOne({ email });
+    await progress.insertOne({ userId: created._id, ...cleanState(), updatedAt: new Date() });
+    return res.status(201).json({ token: issueToken(created), user: safeUser(created) });
+  } catch (e) { next(e); }
+});
+app.post('/api/login', authLimiter, async (req, res, next) => {
+  try {
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    const password = String(req.body?.password || '');
+    const user = await users.findOne({ email });
+    if (!user || !(await bcrypt.compare(password, user.passwordHash))) return res.status(401).json({ error: 'Email hoặc mật khẩu không đúng.' });
+    return res.json({ token: issueToken(user), user: safeUser(user) });
+  } catch (e) { next(e); }
+});
+app.get('/api/progress', auth, async (req, res, next) => {
+  try {
+    const doc = await progress.findOne({ userId: req.userId });
+    return res.json(doc ? cleanState(doc) : cleanState());
+  } catch (e) { next(e); }
+});
+app.put('/api/progress', auth, async (req, res, next) => {
+  try {
+    const state = cleanState(req.body || {});
+    await progress.updateOne(
+      { userId: req.userId },
+      { $set: { ...state, userId: req.userId, updatedAt: new Date() } },
+      { upsert: true }
+    );
+    return res.json({ ok: true, attemptedCount: state.attemptedIds.length });
+  } catch (e) { next(e); }
+});
+app.use((err, _req, res, _next) => {
+  console.error(err?.message || err);
+  if (res.headersSent) return;
+  res.status(500).json({ error: 'Máy chủ gặp lỗi. Dữ liệu đang lưu cục bộ và sẽ đồng bộ lại khi kết nối được.' });
+});
+
+async function main() {
+  await client.connect();
+  const db = client.db(DB_NAME);
+  users = db.collection('users');
+  progress = db.collection('progress');
+  await users.createIndex({ email: 1 }, { unique: true });
+  await progress.createIndex({ userId: 1 }, { unique: true });
+  app.listen(PORT, '0.0.0.0', () => console.log('TTHCM API listening on ' + PORT));
+}
+main().catch(err => { console.error('Startup failed:', err); process.exit(1); });
