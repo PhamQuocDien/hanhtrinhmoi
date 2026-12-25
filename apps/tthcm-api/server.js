@@ -9,6 +9,8 @@ const { MongoClient, ObjectId } = require('mongodb');
 const crypto = require('crypto');
 
 const app = express();
+// Render terminates TLS and forwards one trusted proxy hop.
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 3000;
 const MONGODB_URI = process.env.MONGODB_URI;
 const JWT_SECRET = process.env.JWT_SECRET;
