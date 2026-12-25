@@ -2,6 +2,11 @@
   "name": "hanh-trinh-moi-learning-platform",
   "version": "8.4.0",
   "private": true,
+  "packageManager": "npm@11.21.3",
+  "devEngines": {
+    "runtime": { "name": "node", "version": "26.15.1", "onFail": "error" },
+    "packageManager": { "name": "npm", "version": "11.21.3", "onFail": "error" }
+  },
   "description": "Hanh Trinh Moi V8.4 - human-centered learner experience",
   "main": "apps/api/server.js",
   "scripts": {
