@@ -37,8 +37,9 @@
     <header class="topbar">
       <div class="breadcrumbs"><span>Học phần</span><b>/</b><strong id="crumb-current">Tổng quan</strong></div>
       <div class="top-actions">
-        <span class="local-badge"><i></i>Lưu trên thiết bị</span>
-        <button class="avatar" id="reset-progress" title="Xóa tiến độ trên thiết bị">SV</button>
+        <span class="local-badge" id="account-status"><i></i>Chưa đăng nhập</span>
+        <button class="btn btn-ghost account-open" id="account-open">Đăng nhập / Tạo tài khoản</button>
+        <button class="avatar" id="reset-progress" title="Xóa tiến độ đã lưu trên trình duyệt">SV</button>
       </div>
     </header>
 
@@ -63,7 +64,7 @@
 
       <div class="stats-grid">
         <article class="stat-card"><div class="stat-icon navy">▤</div><div><span>Chương học</span><strong>06</strong><small>Toàn bộ học phần</small></div></article>
-        <article class="stat-card"><div class="stat-icon red">✎</div><div><span>Câu hỏi hiện có</span><strong id="stat-questions">80</strong><small>Ngân hàng nền tảng</small></div></article>
+        <article class="stat-card"><div class="stat-icon red">✎</div><div><span>Ngân hàng câu hỏi</span><strong id="stat-questions">1.000</strong><small>6 chương · 1.000 câu riêng biệt</small></div></article>
         <article class="stat-card"><div class="stat-icon gold">◷</div><div><span>Bài thi đã hoàn thành</span><strong id="stat-exams">0</strong><small>Lịch sử trên thiết bị</small></div></article>
         <article class="stat-card"><div class="stat-icon green">✓</div><div><span>Điểm thi gần nhất</span><strong id="stat-score">—</strong><small id="stat-score-note">Chưa có bài thi</small></div></article>
       </div>
@@ -76,9 +77,9 @@
 
       <div class="bottom-grid">
         <section class="panel progress-panel">
-          <div class="panel-title"><div><div class="eyebrow muted-eyebrow">TIẾN ĐỘ CỦA BẠN</div><h3>Tổng quan học tập</h3></div><span class="percent-label" id="overall-percent">0%</span></div>
+          <div class="panel-title"><div><div class="eyebrow muted-eyebrow">TIẾN ĐỘ NGÂN HÀNG</div><h3>Số câu đã luyện duy nhất</h3></div><span class="percent-label" id="overall-percent">0%</span></div>
           <div class="progress-track"><i id="overall-progress"></i></div>
-          <p class="muted" id="overall-progress-text">Bắt đầu luyện tập để ghi nhận tiến độ của từng chương.</p>
+          <p class="muted" id="overall-progress-text">0/1.000 câu đã làm. Làm đủ 1.000 câu riêng biệt để đạt 100%; làm lại không cộng thêm tiến độ.</p>
           <div class="mini-progress-list" id="mini-progress"></div>
         </section>
         <section class="panel exam-panel">
@@ -103,11 +104,11 @@
         <label class="search-box"><span>⌕</span><input id="bank-search" type="search" placeholder="Tìm nội dung câu hỏi, từ khóa..."></label>
         <select id="bank-chapter" aria-label="Lọc theo chương"><option value="">Tất cả chương</option></select>
         <select id="bank-level" aria-label="Lọc theo Level"><option value="">Tất cả Level</option></select>
-        <span class="result-count" id="bank-count">80 câu hỏi</span>
+        <span class="result-count" id="bank-count">1.000 câu hỏi</span>
       </div>
       <div class="bank-list" id="bank-list"></div>
       <div class="pagination"><button class="btn btn-ghost" id="bank-prev">← Trước</button><span id="bank-page">1 / 1</span><button class="btn btn-ghost" id="bank-next">Sau →</button></div>
-      <div class="source-note warning-note">Đáp án trong ngân hàng 80 câu là đáp án tham khảo ban đầu được đối chiếu từ kiến thức học phần; chưa được xác minh độc lập toàn bộ. Vui lòng đối chiếu với bài giảng HCMUTE khi cần xác nhận đáp án.</div>
+      <div class="source-note warning-note">Ngân hàng gồm câu hỏi trích từ các bộ ôn tập/đề luyện đã cấu trúc và câu biên soạn bổ sung từ học liệu 6 chương. Đáp án của một số câu là đáp án tham khảo, không phải đáp án chính thức đã xác nhận bởi giảng viên. Mỗi câu có mã riêng để theo dõi tiến độ; làm đúng hoặc sai đều được tính là đã luyện một lần.</div>
     </section>
 
     <section class="page" id="page-practice">
@@ -118,7 +119,8 @@
           <div class="form-field"><label for="practice-chapter">Chọn chương</label><select id="practice-chapter"></select></div>
           <div class="form-field"><label for="practice-count">Số câu trong lượt</label><select id="practice-count"><option value="5">5 câu</option><option value="10" selected>10 câu</option><option value="all">Toàn bộ câu hỏi của chương</option></select></div>
           <div class="form-field"><label for="practice-level">Độ khó câu hỏi</label><select id="practice-level"><option value="">Tất cả Level</option></select></div>
-          <div class="notice">Mỗi lượt sẽ trộn thứ tự câu hỏi và phương án A/B/C/D. Sau khi chọn, hệ thống hiển thị đáp án tham khảo để bạn tự đối chiếu kiến thức.</div>
+          <div class="form-field"><label for="practice-priority">Chế độ luyện</label><select id="practice-priority"><option value="all">Trộn toàn bộ câu trong chương</option><option value="weak">Ưu tiên câu thường làm sai</option><option value="unseen">Chỉ câu chưa từng làm</option></select></div>
+          <div class="notice">Hệ thống ghi nhận số lần đúng/sai của từng câu. Chế độ “Ưu tiên câu thường làm sai” sẽ xếp các câu sai nhiều, tỷ lệ sai cao lên trước; làm lại câu không làm tăng phần trăm hoàn thành ngân hàng.</div>
           <button class="btn btn-primary full" id="practice-start">Bắt đầu luyện tập <span>→</span></button>
         </div>
         <div class="panel chapter-summary" id="practice-chapter-summary"></div>
@@ -144,7 +146,7 @@
           <div class="rule-row"><span class="rule-number">02</span><div><strong>Độ khó</strong><p>Mỗi câu có Level riêng từ 1–20. Level đề từ 1–10 điều chỉnh tỷ trọng câu dễ, trung bình và khó.</p></div></div>
           <div class="rule-row"><span class="rule-number">03</span><div><strong>Trong khi thi</strong><p>Chỉ hiển thị số câu và Level câu hỏi. Không hiển thị tên chương hoặc đáp án đúng.</p></div></div>
           <div class="rule-row"><span class="rule-number">04</span><div><strong>Sau khi nộp</strong><p>Hiện điểm, số câu đúng/sai, phân tích theo chương, Level và danh sách câu cần xem lại.</p></div></div>
-          <div class="notice warning-note">Ngân hàng nền tảng hiện có 80 câu. Đề có thể lặp lại một số câu giữa các lượt thi khác nhau; trong cùng một đề, câu hỏi không lặp.</div>
+          <div class="notice warning-note">Ngân hàng có 1.000 câu. Mỗi đề không lặp câu trong cùng lượt thi. Câu được chọn trong đề cũng được tính vào tiến độ ngân hàng khi đã chọn đáp án.</div>
         </div>
       </div>
       <div class="exam-stage hidden" id="exam-stage"></div>
@@ -160,6 +162,26 @@
 
     <footer class="footer"><span>TƯ TƯỞNG HỒ CHÍ MINH · HCMUTE</span><span>Không gian học tập cá nhân · 6 chương</span></footer>
   </main>
+</div>
+
+
+<div class="account-backdrop hidden" id="account-modal">
+  <section class="account-card" role="dialog" aria-modal="true" aria-labelledby="account-title">
+    <button class="modal-close" id="account-close" aria-label="Đóng">×</button>
+    <div class="eyebrow muted-eyebrow">TÀI KHOẢN HỌC TẬP HCMUTE</div>
+    <h2 id="account-title">Đăng nhập</h2>
+    <p id="account-caption">Đăng nhập để lưu tiến độ và đồng bộ dữ liệu học tập giữa các thiết bị.</p>
+    <form id="account-form">
+      <label id="account-name-wrap" class="hidden">Họ và tên<input id="account-name" type="text" autocomplete="name" maxlength="80" placeholder="Họ tên của bạn"></label>
+      <label>Email<input id="account-email" type="email" autocomplete="email" required placeholder="email@example.com"></label>
+      <label>Mật khẩu<input id="account-password" type="password" autocomplete="current-password" minlength="8" maxlength="100" required placeholder="Tối thiểu 8 ký tự"></label>
+      <p class="account-error" id="account-error" role="alert"></p>
+      <button class="btn btn-primary full" type="submit" id="account-submit">Đăng nhập</button>
+    </form>
+    <div class="account-switch"><span id="account-switch-copy">Chưa có tài khoản?</span> <button type="button" class="text-link" id="account-switch">Tạo tài khoản</button></div>
+    <button class="btn btn-ghost full hidden" id="account-logout" type="button">Đăng xuất</button>
+    <p class="tiny-note">Mật khẩu được mã hóa trước khi lưu trên máy chủ. Tiến độ ẩn danh trên trình duyệt có thể được gộp vào tài khoản khi đăng nhập.</p>
+  </section>
 </div>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
