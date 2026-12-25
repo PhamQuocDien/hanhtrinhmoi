@@ -72,7 +72,7 @@ The scripts are tooling only. They have not been run in this environment because
 - Keep a release's full commit SHA, Render deploy id and health response together in the release record.
 - The repository's `.node-version` and `.nvmrc` pin Node.js 26.15.1; `package.json` pins npm 11.21.3 and enforces both through `devEngines`.
 - GitHub Actions use `actions/checkout@v7`, `actions/setup-node@v7` and `actions/upload-artifact@v7`. Dependabot monitors npm and GitHub Actions weekly.
-- Last validated PR head `2945a1593f1ca9adceaf691b1b8fd9ab561cdf78`: HTM CI, Validate and Stage 1 dependency-security workflows all succeeded; 165/165 tests passed and npm audit reported zero vulnerabilities.
+- Last validated PR head `e59558b12434129447865cc32893e17349fe3c37`: HTM CI, Validate and Stage 1 dependency-security workflows all succeeded; 168/168 tests passed, Node.js 26.15.1/npm 11.21.3 were verified, and npm audit reported zero vulnerabilities including after upgrading Multer to 2.5.0.
 - Render currently auto-deploys `main` on every commit. Keep Stage 1 changes on the PR branch until backup/restore requirements are evidenced and PR checks pass.
 - For an application-only regression, prefer Render rollback to the last known-good deploy; do not restore a database unless evidence shows persistent data corruption or data loss.
 - Migrations must be backward-compatible and must have a tested rollback plan before running against production.
