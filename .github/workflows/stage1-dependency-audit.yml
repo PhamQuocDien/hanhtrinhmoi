@@ -10,7 +10,7 @@ on:
       - '.github/dependabot.yml'
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: stage1-dependency-security-${{ github.ref }}
@@ -39,10 +39,7 @@ jobs:
           echo "npm: $(npm --version)"
           test "$actual" = "$expected"
 
-      - name: Regenerate lockfile for current manifest
-        run: npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-
-      - name: Clean install from regenerated lockfile
+      - name: Clean install from committed lockfile
         run: npm ci --no-audit --no-fund
 
       - name: Capture full npm audit evidence
@@ -63,22 +60,6 @@ jobs:
 
       - name: Automated regression tests
         run: npm test
-
-      - name: Commit regenerated lockfile to the trusted PR branch
-        if: success() && github.event.pull_request.head.repo.full_name == github.repository
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          git fetch origin "${GITHUB_HEAD_REF}"
-          git checkout -B stage1-lock-update FETCH_HEAD
-          npm install --package-lock-only --ignore-scripts --no-audit --no-fund
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package-lock.json
-          if ! git diff --cached --quiet; then
-            git commit -m "chore: refresh lockfile for Stage 1 security updates"
-            git push origin "HEAD:${GITHUB_HEAD_REF}"
-          fi
 
       - name: Upload security evidence
         if: always()
