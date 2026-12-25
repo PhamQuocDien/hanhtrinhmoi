@@ -9,20 +9,41 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: htm-validate-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   validate:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
-      - name: Setup Node.js
-        uses: actions/setup-node@v4
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js from repository pin
+        uses: actions/setup-node@v7
         with:
-          node-version: 20
-      - name: Install dependencies
-        run: npm install --no-audit --no-fund
-      - name: Check JavaScript syntax
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Verify Node.js runtime and report npm version
+        shell: bash
+        run: |
+          expected="$(tr -d '\r\n' < .node-version)"
+          actual="$(node -p 'process.versions.node')"
+          echo "Node.js: $actual"
+          echo "npm: $(npm --version)"
+          test "$actual" = "$expected"
+
+      - name: Install exact locked dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Block unapproved High or Critical advisories
+        run: npm audit --audit-level=high
+
+      - name: Check syntax and configuration
         run: npm run check
+
       - name: Run automated tests
         run: npm test

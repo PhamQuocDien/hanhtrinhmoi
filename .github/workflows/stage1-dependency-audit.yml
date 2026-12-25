@@ -1,0 +1,71 @@
+name: Stage 1 - Dependency security
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - '.github/workflows/**'
+      - '.github/dependabot.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stage1-dependency-security-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  dependency-security:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node.js from repository pin
+        uses: actions/setup-node@v7
+        with:
+          node-version-file: .node-version
+          cache: npm
+
+      - name: Verify Node.js runtime and report npm version
+        shell: bash
+        run: |
+          expected="$(tr -d '\r\n' < .node-version)"
+          actual="$(node -p 'process.versions.node')"
+          echo "Node.js: $actual"
+          echo "npm: $(npm --version)"
+          test "$actual" = "$expected"
+
+      - name: Clean install from committed lockfile
+        run: npm ci --no-audit --no-fund
+
+      - name: Capture full npm audit evidence
+        shell: bash
+        run: |
+          set +e
+          npm audit --json > npm-audit.json
+          audit_exit=$?
+          set -e
+          node -e "const r=require('./npm-audit.json'); const v=r.metadata?.vulnerabilities || {}; console.log(JSON.stringify(v, null, 2)); const total=Object.values(v).reduce((s,n)=>s+(Number(n)||0),0); console.log('Total vulnerabilities:', total);"
+          echo "npm audit exit: ${audit_exit}" >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Block unapproved High or Critical advisories
+        run: npm audit --audit-level=high
+
+      - name: Syntax and configuration checks
+        run: npm run check
+
+      - name: Automated regression tests
+        run: npm test
+
+      - name: Upload security evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: stage1-npm-audit
+          path: npm-audit.json
+          if-no-files-found: warn
+          retention-days: 14

@@ -24,8 +24,21 @@ const { createCsrfToken, csrfProtection } = require('./src/middleware/security')
 const { getTrustProxySetting, isProductionEnvironment } = require('./src/config-trust-proxy');
 const { removeLegacyUsernameIndexes } = require('./src/services/legacy-user-index-migration');
 const { getN8nStatus } = require('./src/services/n8n-events.service');
+const release = require('./src/config/release');
+const { createRequestLogger } = require('./src/middleware/request-logging');
 
 const app = express();
+
+function logOperationalEvent(level, event, fields = {}) {
+  const method = level === 'error' ? console.error : level === 'warn' ? console.warn : console.log;
+  method(JSON.stringify({ timestamp: new Date().toISOString(), level, event, ...fields }));
+}
+
+mongoose.connection.on('disconnected', () => logOperationalEvent('warn', 'mongodb.disconnected'));
+mongoose.connection.on('reconnected', () => logOperationalEvent('info', 'mongodb.reconnected'));
+mongoose.connection.on('error', (error) => logOperationalEvent('error', 'mongodb.connection_error', {
+  errorName: String(error?.name || 'MongoError').slice(0, 80)
+}));
 const PORT = Number.parseInt(process.env.PORT, 10) || 10000;
 const WEB_ROOT = path.resolve(__dirname, '../web');
 const isProduction = isProductionEnvironment(process.env);
@@ -42,6 +55,7 @@ if (isProduction && (!process.env.ADMIN_PASSWORD || process.env.ADMIN_PASSWORD.s
 app.disable('x-powered-by');
 // Correct client IP attribution behind Render's edge proxy. Never trust every proxy.
 app.set('trust proxy', trustProxySetting);
+app.use(createRequestLogger());
 app.use(helmet({
   crossOriginEmbedderPolicy: false,
   contentSecurityPolicy: {
@@ -71,7 +85,35 @@ app.use((req, res, next) => {
 const apiLimiter = rateLimit({ windowMs: 60 * 1000, limit: 180, standardHeaders: 'draft-7', legacyHeaders: false, message: { error: 'Quá nhiều yêu cầu. Vui lòng thử lại sau.' } });
 app.use('/api', apiLimiter);
 
-app.get('/api/health', (_req, res) => res.json({ status: 'ok', version: '8.3.0', database: mongoose.connection.readyState === 1 ? 'connected' : 'disconnected', courses: 'grades-1-to-12-and-it-career-groups-1-to-9', aiMode: process.env.AI_MODE || 'SMART', learningML: 'htm-mastery-predictor-v1', aiAgent: 'htm-learning-agent-v3', n8n: getN8nStatus().enabled ? 'configured' : 'optional-not-configured' }));
+app.get('/api/health/live', (_req, res) => res.json({
+  status: 'alive',
+  version: release.version,
+  commit: release.commit
+}));
+app.get('/api/health/ready', (_req, res) => {
+  const databaseReady = mongoose.connection.readyState === 1;
+  res.status(databaseReady ? 200 : 503).json({
+    status: databaseReady ? 'ready' : 'not_ready',
+    database: databaseReady ? 'connected' : 'disconnected',
+    version: release.version,
+    commit: release.commit
+  });
+});
+app.get('/api/health', (_req, res) => {
+  const databaseReady = mongoose.connection.readyState === 1;
+  res.json({
+    status: databaseReady ? 'ok' : 'degraded',
+    version: release.version,
+    commit: release.commit,
+    database: databaseReady ? 'connected' : 'disconnected',
+    readiness: databaseReady ? 'ready' : 'not_ready',
+    courses: 'grades-1-to-12-and-it-career-groups-1-to-9',
+    aiMode: process.env.AI_MODE || 'SMART',
+    learningML: 'htm-mastery-predictor-v1',
+    aiAgent: 'htm-learning-agent-v3',
+    n8n: getN8nStatus().enabled ? 'configured' : 'optional-not-configured'
+  });
+});
 app.get('/api/csrf', (req, res) => {
   const token = createCsrfToken();
   res.cookie('csrfToken', token, { httpOnly: false, secure: isProduction, sameSite: 'lax', path: '/', maxAge: 2 * 60 * 60 * 1000 });
@@ -90,7 +132,7 @@ async function start() {
   if (indexMigration.droppedIndexes.length) {
     console.warn(`[startup-migration] Removed obsolete user index(es): ${indexMigration.droppedIndexes.join(', ')}; no account documents were deleted.`);
   }
-  console.log(`Connected to MongoDB database '${mongoose.connection.name || '(unknown)'}'.`);
+  logOperationalEvent('info', 'mongodb.connected', { database: mongoose.connection.name || 'unknown' });
 
   app.use(session({
     name: 'connect.sid',
@@ -150,23 +192,39 @@ app.use('/api/platform', platformRoutes);
     if (error?.type === 'entity.too.large' || error?.code === 'LIMIT_FILE_SIZE') return res.status(413).json({ error: 'Dữ liệu hoặc file tải lên vượt giới hạn cho phép.' });
     if (/Chỉ hỗ trợ file Word/.test(error?.message || '')) return res.status(400).json({ error: error.message });
     if (error?.name === 'ValidationError') return res.status(400).json({ error: 'Dữ liệu chưa hợp lệ.' });
-    console.error(`[${new Date().toISOString()}] ${req.method} ${req.path}: ${error?.message || 'unknown error'}`);
+    logOperationalEvent('error', 'http.unhandled_error', {
+      requestId: req.requestId || null,
+      method: String(req.method || 'UNKNOWN').slice(0, 12),
+      errorName: String(error?.name || 'Error').slice(0, 80),
+      errorCode: error?.code == null ? null : String(error.code).slice(0, 40)
+    });
     res.status(500).json({ error: 'Hệ thống gặp lỗi. Vui lòng thử lại sau.' });
   });
 
-  const server = app.listen(PORT, '0.0.0.0', () => console.log(`Hanh Trinh Moi V8.3.0 is listening on port ${PORT} (trust proxy: ${String(app.get('trust proxy'))}, production: ${isProduction}).`));
-  const shutdown = async () => {
-    server.close(async () => {
-      await mongoose.connection.close();
-      process.exit(0);
+  const server = app.listen(PORT, '0.0.0.0', () => logOperationalEvent('info', 'server.started', {
+    port: PORT,
+    version: release.version,
+    commit: release.commit,
+    trustProxy: String(app.get('trust proxy')),
+    production: isProduction
+  }));
+  let shuttingDown = false;
+  const shutdown = async (signal) => {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    logOperationalEvent('info', 'server.shutdown_started', { signal });
+    server.close(async (error) => {
+      if (error) logOperationalEvent('error', 'server.shutdown_error', { errorName: error.name });
+      await mongoose.connection.close().catch(() => undefined);
+      process.exit(error ? 1 : 0);
     });
   };
-  process.on('SIGTERM', shutdown);
-  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', () => shutdown('SIGTERM'));
+  process.on('SIGINT', () => shutdown('SIGINT'));
 }
 
 start().catch(async (error) => {
-  console.error(`Startup failed: ${error.message}`);
+  logOperationalEvent('error', 'server.startup_failed', { errorName: String(error?.name || 'Error').slice(0, 80) });
   await mongoose.disconnect().catch(() => {});
   process.exitCode = 1;
 });

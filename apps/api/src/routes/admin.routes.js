@@ -29,7 +29,7 @@ const { getN8nStatus, queueN8nEvent } = require('../services/n8n-events.service'
 const { classifyDocument, parseQuestions, validateWordContext } = require('../services/word-import');
 const curriculum = require('../../../../content/curriculum');
 const router = express.Router();
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024, files: 1 }, fileFilter(_req, file, callback) {
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 10 * 1024 * 1024, files: 1, fields: 0, parts: 1, fieldNameSize: 100, fieldSize: 64 * 1024, fieldNestingDepth: 1, fieldArrayIndexLimit: 10, headerPairs: 100 }, fileFilter(_req, file, callback) {
   const extensionOkay = /\.docx$/i.test(file.originalname || '');
   const mimeOkay = file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document' || file.mimetype === 'application/octet-stream';
   if (!extensionOkay || !mimeOkay) return callback(new Error('Chỉ hỗ trợ file Word .docx. Hãy lưu file .doc cũ thành .docx trước khi tải lên.'));
