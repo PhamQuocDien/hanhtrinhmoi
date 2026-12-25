@@ -20,10 +20,13 @@ A clean dependency resolution on Node.js 26 generated the first npm lockfile in 
 
 Before remediation, npm reported:
 - 3 Critical top-level vulnerable packages: `connect-mongo`, `mongodb`, and `mongoose`.
+- The previous tree also resolved `multer@1.4.5-lts.2`. Although npm audit did not count this in the initial totals, upstream Multer advisories covered the 1.x line: GHSA-wc9g-mqfw-jrwm (High crafted multipart field-name DoS, fixed 2.3.0) and GHSA-72gw-mp4g-v24j (High deeply nested field-name DoS, fixed 2.2.0). The application upload route is admin-only, uses a synchronous `fileFilter` and accepts one DOCX file, but the dependency was still updated.
 - The affected MongoDB driver advisory included GHSA-qmhq-mh7j-xr7c (fixed in mongodb 7.8.0), GHSA-77w5-j825-v4qm (MongoDB driver 6.x fix 6.22.0 / 7.x fix 7.8.0), and GHSA-c5cf-gf4q-92vj (7.9.0 or later).
 - The isolated PR branch pins `connect-mongo` 6.0.0, `mongoose` 9.13.6 and the shared `mongodb` driver 7.9.1. The final lockfile confirms these exact versions and removes the nested MongoDB driver version split.
+- The PR pins `multer` 2.5.0. Upstream v2.5.0 fixes GHSA-q7qp-rjg7-q26m (High asynchronous `fileFilter` teardown DoS) in the `>=2.0.0, <2.5.0` range; the pre-upgrade app used a synchronous `fileFilter`, but the current patched line was selected.
+- The admin DOCX route limits uploads to one file <=10 MB, no text fields, one multipart part, 100-byte field names, nesting depth 1, array index 10 and 100 header pairs. The client appends only the `file` field.
 - Final `npm audit --json` on the current PR head reports 0 Critical, 0 High, 0 Moderate and 0 Low vulnerabilities. The `npm audit --audit-level=high` gate passes.
-- Mongoose 9 is a major upgrade. Node.js 26 installation, `npm ci`, syntax/configuration checks and all 165 regression tests pass on the current PR head.
+- Mongoose 9 is a major upgrade. Node.js 26 installation, `npm ci`, syntax/configuration checks and all 168 regression tests pass on the current PR head.
 - The PR pins Node.js 26.15.1 and npm 11.21.3 using `.node-version`, `.nvmrc`, `packageManager` and `devEngines`; CI verifies both runtime versions.
 - The PR is not merged and production is not changed. Keep it that way until backup/restore and production release gates pass.
 
