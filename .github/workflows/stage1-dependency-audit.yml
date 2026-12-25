@@ -30,6 +30,15 @@ jobs:
           node-version-file: .node-version
           cache: npm
 
+      - name: Verify Node.js runtime and report npm version
+        shell: bash
+        run: |
+          expected="$(tr -d '\r\n' < .node-version)"
+          actual="$(node -p 'process.versions.node')"
+          echo "Node.js: $actual"
+          echo "npm: $(npm --version)"
+          test "$actual" = "$expected"
+
       - name: Clean install from committed lockfile
         run: npm ci --no-audit --no-fund
 
