@@ -44,7 +44,10 @@ function issueToken(user) {
   return jwt.sign({ sub: user._id.toString(), email: user.email }, JWT_SECRET, { expiresIn: '14d' });
 }
 function safeUser(user) {
-  return { id: user._id.toString(), name: user.name, email: user.email };
+  return {
+    id: user._id.toString(), name: user.name, email: user.email,
+    subscription: user.subscription || { plan: 'free', status: 'active' }
+  };
 }
 function userIdForEmail(email) {
   // Deterministic ObjectId: the built-in _id unique index enforces one account per normalized email
@@ -92,6 +95,60 @@ function cleanState(body = {}) {
 }
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'tthcm-hcmute-api', database: DB_NAME }));
+app.post('/api/internal/learnhub/account', authLimiter, async (req, res, next) => {
+  try {
+    const supplied = req.headers['x-learnhub-internal'] || '';
+    const expected = LEARNHUB_INTERNAL_SECRET;
+    if (!expected || typeof supplied !== 'string') return res.status(503).json({ error: 'LearnHub internal integration is not configured.' });
+    const a = Buffer.from(supplied), b = Buffer.from(expected);
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return res.status(401).json({ error: 'Unauthorized internal request.' });
+
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    const name = String(req.body?.name || req.body?.displayName || '').trim().slice(0, 80);
+    const password = typeof req.body?.password === 'string' ? req.body.password : '';
+    const createIfMissing = req.body?.createIfMissing === true;
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 160) {
+      return res.status(400).json({ error: 'Email không hợp lệ.' });
+    }
+    if (password.length < 8 || password.length > 100) {
+      return res.status(400).json({ error: 'Mật khẩu phải từ 8 đến 100 ký tự.' });
+    }
+    const userId = userIdForEmail(email);
+    let user = await users.findOne({ _id: userId, email });
+    if (user) {
+      if (!(await bcrypt.compare(password, user.passwordHash))) {
+        return res.status(401).json({ error: 'Mật khẩu tài khoản TTHCM không khớp. Hãy kiểm tra tài khoản hiện có.' });
+      }
+      if (name.length >= 2 && name !== user.name) {
+        await users.updateOne({ _id: userId }, { $set: { name } });
+        user.name = name;
+      }
+      await progress.updateOne(
+        { _id: userId },
+        { $setOnInsert: { _id: userId, userId, ...cleanState(), updatedAt: new Date() } },
+        { upsert: true }
+      );
+      return res.json({ token: issueToken(user), user: safeUser(user), created: false });
+    }
+    if (!createIfMissing) return res.status(404).json({ error: 'Tài khoản TTHCM chưa tồn tại.' });
+    if (name.length < 2) return res.status(400).json({ error: 'Họ tên cần ít nhất 2 ký tự.' });
+    const passwordHash = await bcrypt.hash(password, 12);
+    user = {
+      _id: userId, name, email, passwordHash,
+      subscription: { plan: 'free', status: 'active' },
+      createdAt: new Date()
+    };
+    const result = await users.updateOne({ _id: userId }, { $setOnInsert: user }, { upsert: true });
+    if (!result.upsertedCount) return res.status(409).json({ error: 'Email này vừa được đăng ký ở TTHCM. Hãy đăng nhập lại.' });
+    await progress.updateOne(
+      { _id: userId },
+      { $setOnInsert: { _id: userId, userId, ...cleanState(), updatedAt: new Date() } },
+      { upsert: true }
+    );
+    return res.status(201).json({ token: issueToken(user), user: safeUser(user), created: true });
+  } catch (error) { next(error); }
+});
+
 app.post('/api/internal/learnhub/subscription', async (req, res, next) => {
   try {
     const supplied = req.headers['x-learnhub-internal'] || '';
@@ -101,7 +158,7 @@ app.post('/api/internal/learnhub/subscription', async (req, res, next) => {
     if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return res.status(401).json({ error: 'Unauthorized internal request.' });
 
     const email = String(req.body?.email || '').trim().toLowerCase();
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return res.status(400).json({ error: 'Email không hợp lệ.' });
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'Email không hợp lệ.' });
     const userId = userIdForEmail(email);
     const subscription = {
       plan: req.body?.plan === 'pro' ? 'pro' : 'free',
