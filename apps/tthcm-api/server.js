@@ -108,7 +108,7 @@ app.post('/api/internal/learnhub/account', authLimiter, async (req, res, next) =
     const name = String(req.body?.name || req.body?.displayName || '').trim().slice(0, 80);
     const password = typeof req.body?.password === 'string' ? req.body.password : '';
     const createIfMissing = req.body?.createIfMissing === true;
-    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email) || email.length > 160) {
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 160) {
       return res.status(400).json({ error: 'Email không hợp lệ.' });
     }
     if (password.length < 8 || password.length > 100) {
