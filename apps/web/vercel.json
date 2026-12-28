@@ -2,6 +2,6 @@
   "rewrites": [
     { "source": "/learnhub/cnxhkh", "destination": "/api/cnxhkh-static" },
     { "source": "/learnhub/cnxhkh/", "destination": "/api/cnxhkh-static" },
-    { "source": "/learnhub/cnxhkh/:path*", "destination": "/api/cnxhkh-static/:path*" }
+    { "source": "/learnhub/cnxhkh/:path*", "destination": "/api/cnxhkh-static?path=/:path*" }
   ]
 }
