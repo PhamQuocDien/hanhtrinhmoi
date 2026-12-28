@@ -8,6 +8,22 @@ function pathParts(value) {
   return [];
 }
 
+function rewriteHtml(input) {
+  let html = input;
+  if (!/<base\b/i.test(html)) {
+    html = html.replace(/(<head\b[^>]*>)/i, '$1<base href="/learnhub/cnxhkh/">');
+  }
+  return html.replace(/((?:src|href|action)\s*=\s*["'])\/(?!\/|api\/)([^"']*)(["'])/gi,
+    '$1/learnhub/cnxhkh/$2$3');
+}
+
+function rewriteCloudClient(input) {
+  const marker = 'response = await fetch(url, { ...options, headers });';
+  const replacement = "const proxyUrl = typeof url === 'string' && url.startsWith('/api/') ? '/api/cnxhkh' + url : url;\n      response = await fetch(proxyUrl, { ...options, headers });";
+  if (!input.includes(marker)) throw new Error('Không nhận diện được phiên bản cloud-client.js của CNXHKH.');
+  return input.replace(marker, replacement);
+}
+
 module.exports = async function handler(req, res) {
   try {
     const parts = pathParts(req.query && req.query.path);
@@ -21,24 +37,17 @@ module.exports = async function handler(req, res) {
     });
     const contentType = upstream.headers.get('content-type') || 'application/octet-stream';
     res.setHeader('Content-Type', contentType);
-    if (/text\/html|javascript|css/i.test(contentType)) res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('Cache-Control', 'no-store');
     res.status(upstream.status);
     if (String(req.method).toUpperCase() === 'HEAD' || upstream.status === 204) return res.end();
 
     let body = Buffer.from(await upstream.arrayBuffer());
-    if (/text\/html/i.test(contentType)) {
-      let html = body.toString('utf8');
-      if (!/<base\\b/i.test(html)) html = html.replace(/(<head\\b[^>]*>)/i, '$1<base href="/learnhub/cnxhkh/">');
-      html = html.replace(/((?:src|href|action)\\s*=\\s*["'])\\/(?!\\/|api\\/)([^"']*)(["'])/gi,
-        '$1/learnhub/cnxhkh/$2$3');
-      body = Buffer.from(html, 'utf8');
-    }
-    if (/javascript/i.test(contentType) && /cloud-client\\.js$/i.test(pathname)) {
-      let script = body.toString('utf8');
-      const marker = 'response = await fetch(url, { ...options, headers });';
-      const replacement = "const proxyUrl = typeof url === 'string' && url.startsWith('/api/') ? '/api/cnxhkh' + url : url;\\n      response = await fetch(proxyUrl, { ...options, headers });";
-      script = script.replace(marker, replacement);
-      body = Buffer.from(script, 'utf8');
+    if (/text\/html/i.test(contentType)) body = Buffer.from(rewriteHtml(body.toString('utf8')), 'utf8');
+    if (/javascript/i.test(contentType)) {
+      const script = body.toString('utf8');
+      if (script.includes('response = await fetch(url, { ...options, headers });')) {
+        body = Buffer.from(rewriteCloudClient(script), 'utf8');
+      }
     }
     return res.send(body);
   } catch (error) {
