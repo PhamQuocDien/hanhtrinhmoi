@@ -1,4 +1,5 @@
 'use strict';
+// LearnHub shared identity integration — deploy marker.
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
