@@ -15,6 +15,7 @@ const PORT = process.env.PORT || 3000;
 const MONGODB_URI = process.env.MONGODB_URI;
 const JWT_SECRET = process.env.JWT_SECRET;
 const DB_NAME = process.env.DB_NAME || 'tthcm_hcmute';
+const LEARNHUB_INTERNAL_SECRET = process.env.LEARNHUB_INTERNAL_SECRET || '';
 const ALLOWED_ORIGIN = process.env.ALLOWED_ORIGIN || 'https://tthcm-hcmute-6-chuong.onrender.com';
 
 if (!MONGODB_URI || !JWT_SECRET) {
@@ -91,6 +92,36 @@ function cleanState(body = {}) {
 }
 
 app.get('/api/health', (_req, res) => res.json({ ok: true, service: 'tthcm-hcmute-api', database: DB_NAME }));
+app.post('/api/internal/learnhub/subscription', async (req, res, next) => {
+  try {
+    const supplied = req.headers['x-learnhub-internal'] || '';
+    const expected = LEARNHUB_INTERNAL_SECRET;
+    if (!expected || typeof supplied !== 'string') return res.status(503).json({ error: 'LearnHub internal integration is not configured.' });
+    const a = Buffer.from(supplied), b = Buffer.from(expected);
+    if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return res.status(401).json({ error: 'Unauthorized internal request.' });
+
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return res.status(400).json({ error: 'Email không hợp lệ.' });
+    const userId = userIdForEmail(email);
+    const subscription = {
+      plan: req.body?.plan === 'pro' ? 'pro' : 'free',
+      status: req.body?.status === 'active' ? 'active' : 'inactive',
+      expiresAt: req.body?.expiresAt ? new Date(req.body.expiresAt) : null,
+      source: String(req.body?.source || 'learnhub').slice(0, 40),
+      updatedAt: new Date()
+    };
+    if (subscription.expiresAt && Number.isNaN(subscription.expiresAt.getTime())) {
+      return res.status(400).json({ error: 'Ngày hết hạn gói không hợp lệ.' });
+    }
+    const result = await users.updateOne(
+      { _id: userId, email },
+      { $set: { subscription } }
+    );
+    if (!result.matchedCount) return res.status(404).json({ error: 'Chưa tìm thấy tài khoản TTHCM để đồng bộ gói.' });
+    return res.json({ synced: true, subscription });
+  } catch (error) { next(error); }
+});
+
 app.post('/api/register', authLimiter, async (req, res, next) => {
   try {
     const name = String(req.body?.name || '').trim().slice(0, 80);
