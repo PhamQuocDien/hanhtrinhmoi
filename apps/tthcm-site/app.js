@@ -13,7 +13,7 @@ const CHAPTERS=[
 ];
 const BANDS=[[1,4],[5,8],[9,12],[13,16],[17,20]];
 const WEIGHTS=[[65,25,10,0,0],[55,25,15,5,0],[45,30,20,5,0],[35,30,25,10,0],[25,30,25,15,5],[20,25,25,20,10],[15,20,25,25,15],[10,15,25,25,25],[5,10,20,30,35],[0,5,15,35,45]];
-const API_BASE='https://tthcm-hcmute-api.onrender.com';
+const API_BASE='https://learnhub-tthcm-api-mylearnhub.vercel.app';
 let BANK=[],data={progress:{},attempts:[],practiceStats:{},wrongIds:[],attemptedIds:[],questionStats:{}},bankPage=1,reviewPage=1,practice=null,exam=null,examTimer=null,toastTimer=null,syncTimer=null,authToken=localStorage.getItem('tthcm-auth-token')||'',currentUser=(()=>{try{return JSON.parse(localStorage.getItem('tthcm-user')||'null');}catch{return null;}})(),authMode='login';
 
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
