@@ -333,3 +333,23 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .bank-filter-progress{margin-top:11px;padding-top:10px;border-top:1px solid #eef1f4;color:#75869a;font-size:9px}
 .bank-done{background:#edf6ef!important;color:#4f7b5c!important}
 @media(max-width:480px){.bank-progress-panel{padding:14px}.bank-progress-head h3{font-size:12px}.bank-progress-head>strong{font-size:23px}.bank-progress-foot{font-size:8px}}
+
+/* LearnHub 2.5D Modern Hacker — TTHCM theme overlay */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+:root{--lh-bg:#080b14;--lh-surface:#101827;--lh-panel:#162238;--lh-cyan:#00f0ff;--lh-blue:#387bff;--lh-purple:#9b5cff;--lh-green:#00ff9c;--lh-text:#eaf4ff;--lh-muted:#8b9bb4;--lh-line:rgba(128,163,204,.18)}
+body{background:radial-gradient(900px 520px at 86% -8%,rgba(56,123,255,.2),transparent 68%),radial-gradient(650px 400px at 0% 30%,rgba(0,240,255,.07),transparent 70%),linear-gradient(145deg,#080b14,#0c1524)!important;color:var(--lh-text)!important;font-family:Inter,system-ui,sans-serif!important}
+h1,h2,h3,h4{font-family:'Space Grotesk',Inter,sans-serif!important;color:var(--lh-text)!important}
+.sidebar{background:linear-gradient(180deg,#0d1524,#0b1220)!important;border-right:1px solid var(--lh-line)!important;box-shadow:16px 0 44px rgba(0,0,0,.22)}
+.topbar{background:rgba(10,17,30,.9)!important;border-color:var(--lh-line)!important;color:var(--lh-text)!important;backdrop-filter:blur(18px)}
+.page,.main-area{color:var(--lh-text)}
+.stat-card,.panel,.chapter-card,.exam-panel,.exam-setup-main,.exam-rules,.bank-toolbar,.review-toolbar,.progress-panel,.source-note,.bottom-grid>section{background:linear-gradient(150deg,rgba(22,34,56,.96),rgba(12,21,36,.98))!important;color:var(--lh-text)!important;border:1px solid var(--lh-line)!important;border-radius:16px!important;box-shadow:0 18px 48px rgba(0,0,0,.22)!important}
+.nav-item{color:#9eb0ca!important}.nav-item:hover,.nav-item.active{background:linear-gradient(100deg,rgba(0,240,255,.14),rgba(56,123,255,.12))!important;color:#effaff!important;border:1px solid rgba(0,240,255,.23)!important;box-shadow:inset 3px 0 0 var(--lh-cyan),0 0 24px rgba(0,240,255,.045)}
+.btn-primary,.btn-primary.full,.btn-account{background:linear-gradient(110deg,#146f80,#2157b5)!important;border-color:rgba(0,240,255,.32)!important;color:white!important;box-shadow:0 9px 26px rgba(0,150,220,.15)!important}
+.btn-ghost,.btn{background:rgba(22,34,56,.75)!important;color:#c7d8eb!important;border-color:var(--lh-line)!important}
+input,select,textarea{background:#0b1524!important;color:var(--lh-text)!important;border-color:var(--lh-line)!important}
+.progress-track,.bank-progress-track,.progress{background:#293b56!important}.progress-track i,.bank-progress-track i,.progress i{background:linear-gradient(90deg,var(--lh-cyan),var(--lh-blue))!important}
+.eyebrow,.muted-eyebrow{color:#6eeaf4!important}.muted,.welcome-sub,.page-heading p,.stat-card small,.chapter-card p{color:var(--lh-muted)!important}
+.local-badge,.source-note{border-color:var(--lh-line)!important}.stat-icon,.chapter-number{background:rgba(0,240,255,.1)!important;color:#83f5ff!important}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--lh-cyan)!important;outline-offset:3px}
+@media(max-width:760px){.sidebar{z-index:50}.main-area{margin-left:0}.page{padding:22px 14px 40px}.topbar{padding:0 14px}.stats-grid,.chapter-grid,.bottom-grid,.practice-layout,.exam-setup-grid{grid-template-columns:1fr!important}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:.01ms!important;animation-duration:.01ms!important;scroll-behavior:auto!important}}
