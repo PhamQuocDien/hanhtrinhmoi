@@ -1,0 +1,42 @@
+/* LearnHub 2.5D Modern Hacker — shared design tokens and surfaces */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+:root{--lh-bg:#080B14;--lh-surface:#101827;--lh-panel:#162238;--lh-panel-2:#1B2C46;--lh-cyan:#00F0FF;--lh-blue:#387BFF;--lh-purple:#9B5CFF;--lh-green:#00FF9C;--lh-text:#EAF4FF;--lh-muted:#8B9BB4;--lh-line:rgba(128,163,204,.17);--lh-shadow:0 24px 60px rgba(0,0,0,.34);--lh-radius:18px;color-scheme:dark}
+html{scroll-behavior:smooth}
+body{background:radial-gradient(950px 550px at 88% -8%,rgba(56,123,255,.19),transparent 68%),radial-gradient(720px 430px at 0% 35%,rgba(0,240,255,.075),transparent 70%),linear-gradient(145deg,#080b14 0%,#0b1220 55%,#0c1423 100%)!important;color:var(--lh-text)!important;font-family:Inter,system-ui,sans-serif!important}
+h1,h2,h3,h4,.brand-name,.brand b{font-family:"Space Grotesk",Inter,sans-serif}
+a,button,.btn,.button,.primary,.secondary,.nav-item,.course-card,.chapter-card,.panel,.card,.stat,.stat-card,.metric-card,.subject-card,.field-card{transition:transform .2s ease,border-color .2s ease,background-color .2s ease,box-shadow .2s ease}
+:focus-visible{outline:2px solid var(--lh-cyan)!important;outline-offset:3px}
+.site-header,.app-header,.learning-header,.teacher-header,.topbar,.top{background:rgba(10,17,30,.86)!important;border-color:var(--lh-line)!important;backdrop-filter:blur(18px);box-shadow:0 10px 35px rgba(0,0,0,.12)}
+.announcement{background:rgba(16,24,39,.88)!important;color:#b9c9de!important;border-color:var(--lh-line)!important}
+.brand-mark,.brandmark,.mark{background:linear-gradient(145deg,var(--lh-cyan),var(--lh-blue))!important;color:#07111d!important;box-shadow:0 0 24px rgba(0,240,255,.16)}
+.brand-name,.brand b{color:var(--lh-text)!important}
+.main-nav a,.app-nav a,.toplinks a,.teacher-nav a{color:var(--lh-muted)!important}
+.main-nav a:hover,.app-nav a:hover,.toplinks a:hover,.teacher-nav a:hover{color:var(--lh-cyan)!important}
+.main-nav a.active,.app-nav a.active{color:var(--lh-text)!important}
+.button-primary,.primary,.btn.primary{background:linear-gradient(110deg,#146f80,#2157b5)!important;border-color:rgba(0,240,255,.35)!important;color:#f4fbff!important;box-shadow:0 9px 25px rgba(0,140,210,.15)!important}
+.button-primary:hover,.primary:hover,.btn.primary:hover{transform:translateY(-2px);box-shadow:0 12px 34px rgba(0,190,255,.22)!important}
+.button-quiet,.secondary,.btn.ghost,.btn.subtle{background:rgba(22,34,56,.72)!important;border-color:var(--lh-line)!important;color:#c5d4e8!important}
+.hero,.heroMain,.dashboard-hero,.learnhub-hero,.career-hero-human,.learning-hero-human,.exam-hero,.welcome-row{border-color:var(--lh-line)!important}
+.heroMain,.dashboard-hero,.learnhub-hero,.hero-visual,.heroVisual,.visual-panel,.stats,.panel,.card,.stat,.stat-card,.metric-card,.dashboard-stat-card,.dashboard-learning-card,.dashboard-profile-panel,.dashboard-next-panel,.learning-route-card,.learnhub-course-card,.step-card,.field-card,.subject-card,.career-roadmap-visual,.career-course-card,.selection-panel,.assessment-overview,.subject-catalog,.study-plan-panel,.lessonPanel,.examSide,.examMain,.exam-setup-main,.exam-rules{background:linear-gradient(150deg,rgba(22,34,56,.95),rgba(13,22,37,.97))!important;border:1px solid var(--lh-line)!important;border-radius:var(--lh-radius)!important;box-shadow:0 18px 48px rgba(0,0,0,.2),inset 0 1px 0 rgba(255,255,255,.025)!important;color:var(--lh-text)!important}
+.card:hover,.panel:hover,.stat:hover,.metric-card:hover,.dashboard-learning-card:hover,.learnhub-course-card:hover,.step-card:hover,.field-card:hover,.career-course-card:hover,.subject-card:hover,.course-card:hover,.chapter-card:hover{transform:translateY(-3px);border-color:rgba(0,240,255,.34)!important;box-shadow:0 22px 55px rgba(0,0,0,.32),0 0 28px rgba(0,240,255,.045)!important}
+.sidebar{background:linear-gradient(180deg,#0d1524,#0b1220)!important;border-right:1px solid var(--lh-line)!important;box-shadow:16px 0 44px rgba(0,0,0,.22)}
+.sidebar .nav-item,.nav-item{color:#9eb0ca!important}
+.sidebar .nav-item:hover,.sidebar .nav-item.active,.nav-item:hover,.nav-item.active{background:linear-gradient(100deg,rgba(0,240,255,.12),rgba(56,123,255,.10))!important;color:#effaff!important;border:1px solid rgba(0,240,255,.22)!important;box-shadow:inset 3px 0 0 var(--lh-cyan),0 0 24px rgba(0,240,255,.05)}
+.profile-mini,.course-chip,.system-chip{background:rgba(22,34,56,.78)!important;border:1px solid var(--lh-line)!important;border-radius:13px!important}
+.search,.search-box input,input,select,textarea,.field,.form-grid select,.course-filters input{background:#0c1524!important;color:var(--lh-text)!important;border-color:var(--lh-line)!important}
+input::placeholder,textarea::placeholder{color:#647a97!important}
+.progress-track,.bar,.progress,.course-progress,.subject-progress{background:#26364e!important}
+.progress-track i,.bar i,.progress i,.course-progress i,.subject-progress i{background:linear-gradient(90deg,var(--lh-cyan),var(--lh-blue))!important}
+.badge,.pill,.tag,.status{background:rgba(22,44,68,.85)!important;border-color:rgba(0,240,255,.22)!important;color:#bfefff!important}
+.badge.done,.pill.green,.status.success{background:rgba(0,255,156,.10)!important;border-color:rgba(0,255,156,.24)!important;color:#8dffd0!important}
+.muted,.muted p,.hero p,.hero-lead,.section-heading p,.page-heading p,.dashboard-section-heading p,.course-desc,.step-card p,.field-card p,.learnhub-course-card p{color:var(--lh-muted)!important}
+.eyebrow,.learnhub-eyebrow,.section-kicker{color:#66e9f4!important}
+h1,h2,h3,h4,.hero h1,.section-heading h2,.dashboard-section-heading h2,.learnhub-section-heading h2,.learnhub-course-card h3,.course-content h3,.chapter-card b{color:var(--lh-text)!important}
+.toast,.alert.info{background:#13263b!important;color:#d6e9ff!important;border-color:rgba(56,123,255,.24)!important}
+.alert.error{background:#331c2a!important;color:#ffd2dc!important;border-color:rgba(255,94,129,.28)!important}
+.alert.success{background:#103328!important;color:#c5ffe6!important;border-color:rgba(0,255,156,.24)!important}
+.exam-hero,.heroMain{position:relative;overflow:hidden}
+.exam-hero:after,.heroMain:after,.dashboard-hero:after,.learnhub-hero:after{content:"";position:absolute;inset:0;pointer-events:none;opacity:.24;background-image:linear-gradient(rgba(0,240,255,.08) 1px,transparent 1px),linear-gradient(90deg,rgba(0,240,255,.08) 1px,transparent 1px);background-size:40px 40px;mask-image:linear-gradient(130deg,black,transparent 75%)}
+@media(max-width:780px){.sidebar{z-index:50}.sidebar.open{box-shadow:20px 0 55px rgba(0,0,0,.6)}.page,.main-area .page{padding-inline:16px}.topbar{padding-inline:16px}.hero{gap:16px}.stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.hero h1,.heroMain h1{font-size:clamp(28px,9vw,38px)}.stats{grid-template-columns:1fr 1fr}.toplinks{gap:10px}.app-header{padding-inline:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;animation-duration:.01ms!important;animation-iteration-count:1!important}}
